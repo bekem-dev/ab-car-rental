@@ -317,18 +317,20 @@ function renderFleet(anim){
 
 /* booking dialog */
 let B=null;
-function quote(){const c=cr(B.carId),days=Math.max(1,diff(B.start,B.end));return {c,days,total:c.rate*days}}
-function nextFree(id,from){for(let i=0;i<180;i++){const d=addD(from,i);if(!clash(id,d,addD(d,1)).length)return d}return from}
-function openBook(id){const st=clash(id,S.start,addD(S.start,1)).length?nextFree(id,S.start):S.start;B={moved:st!==S.start?S.start:'',carId:id,start:st,end:addD(st,1),driver:'self',occ:'',occText:'',name:'',phone:'',flight:'',notes:'',docs:{}};if(B.occ==='airport')B.end=B.start;drawDlg();if(!$('dlg').open)$('dlg').showModal()}
+function quote(){const c=cr(B.carId),days=B.span==='day'?1:Math.min(7,Math.max(1,diff(B.start,B.end)));return {c,days,total:c.rate*days}}
+function nextFree(id,from){for(let i=0;i<180;i++){const d=addD(from,i);if(!clash(id,d,d).length)return d}return from}
+function openBook(id){const st=clash(id,S.start,S.start).length?nextFree(id,S.start):S.start;B={span:'day',moved:st!==S.start?S.start:'',carId:id,start:st,end:st,driver:'self',occ:'',occText:'',name:'',phone:'',flight:'',notes:'',docs:{}};drawDlg();if(!$('dlg').open)$('dlg').showModal()}
 const DOCS={idf:'ID card (Fayda), front',idb:'ID card (Fayda), back',licf:'Driving licence, front',licb:'Driving licence, back',rcpt:'Bank transfer receipt'};
 const slotInner=k=>{const have=B.docs[k];return `<span class="slabel">${DOCS[k]}</span><label class="up"><input type="file" accept="image/*" data-k="${k}"><span>${have?'Replace photo':'Choose or take a photo'}</span></label>${have?`<img src="${have}" alt="Preview: ${DOCS[k]}">`:''}<span class="err" id="se-${k}"></span>`};
 const slot=k=>`<div class="slot" id="slot-${k}">${slotInner(k)}</div>`;
 function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('read'))};im.onload=()=>{URL.revokeObjectURL(url);let max=1400,q=.78;for(let t=0;t<10;t++){const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*r));c.height=Math.max(1,Math.round(im.height*r));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<200000){res(d);return}q=Math.max(.45,q-.06);max=Math.round(max*.85)}rej(new Error('big'))};im.src=url})}
 function drawDlg(){
-  const q=quote(),c=q.c,air=B.occ==='airport';if(!c.driverOpt)B.driver='self';if(air)B.end=B.start;
+  const q=quote(),c=q.c,day=B.span==='day';if(!c.driverOpt)B.driver='self';if(day)B.end=B.start;
   const busy=clash(B.carId,B.start,B.end).length>0;
   $('dlgIn').innerHTML=`<button class="x" id="dX" aria-label="Close">×</button><div class="dlg"><form class="form" id="bf">
-  <section><h3>When</h3><div class="two"><label class="f">Pick-up date<input type="date" id="bS" min="${TODAY}" value="${B.start}" required></label><label class="f">${air?'Transfer date':'Return date'}<input type="date" id="bE" min="${B.start}" value="${B.end}" ${air?'disabled':''} required></label></div>
+  <section><h3>How long?</h3><div class="chips"><button type="button" class="chip" data-span="day" aria-pressed="${day}">1 day · 12 hours</button><button type="button" class="chip" data-span="multi" aria-pressed="${!day}">2 to 7 days</button></div>
+  ${day?`<label class="f">Pick-up date<input type="date" id="bS" min="${TODAY}" value="${B.start}" required></label><p class="note" style="margin:0">A 1-day rental is 12 hours, from 2:00 AM to 2:00 PM. For longer, choose 2 to 7 days.</p>`
+  :`<div class="two"><label class="f">Pick-up date<input type="date" id="bS" min="${TODAY}" value="${B.start}" required></label><label class="f">Return date<input type="date" id="bE" min="${addD(B.start,1)}" max="${addD(B.start,7)}" value="${B.end}" required></label></div><p class="note" style="margin:0">The longest rental is 1 week (7 days).</p>`}
   ${B.moved?`<p class="av-no">This car is unavailable on ${nice(B.moved)}. We picked its next free day. You can change the dates.</p>`:''}<p class="${busy?'av-no':'av-ok'}">${busy?'Unavailable on these dates. Pick other dates.':'Available on these dates.'}</p></section>
   <section><h3>${c.driverOpt?'Driver or self-drive?':'Self-drive'}</h3>${c.driverOpt?`<div class="opts">
    <label class="opt"><input type="radio" name="drv" value="self" ${B.driver==='self'?'checked':''}><b>Self-drive</b><span>You drive. Bring your licence.</span></label>
@@ -336,7 +338,7 @@ function drawDlg(){
 </section>
   <section><h3>What is the occasion?</h3><div class="chips">${DLG_OCC.map(id=>`<button type="button" class="chip" data-occ="${id}" aria-pressed="${id===B.occ}">${occName(id)}</button>`).join('')}</div>
    ${B.occ==='other'?`<label class="f">Write your occasion<input id="bX" value="${esc(B.occText)}" maxlength="60" placeholder="e.g. Graduation, business trip" required></label>`:''}
-   ${air?`<label class="f">Flight number<input id="bF" value="${esc(B.flight)}" placeholder="e.g. ET 501"></label>`:''}</section>
+ </section>
   <section><h3>Your documents</h3><div class="two">${slot('idf')}${slot('idb')}</div>${B.driver==='self'?`<div class="two">${slot('licf')}${slot('licb')}</div>`:''}<p class="note" style="margin:0">Photos are saved privately. Only AB Car Rental can see them.</p></section>
   <section><h3>Your details</h3><div class="two"><label class="f">Full name<input id="bN" value="${esc(B.name)}" autocomplete="name" required></label><label class="f">Phone<input id="bT" type="tel" value="${esc(B.phone)}" placeholder="+251 9…" autocomplete="tel" required></label></div>
    <label class="f">Notes for us (optional)<textarea id="bO" placeholder="Pick-up time, number of people">${esc(B.notes)}</textarea></label></section>
@@ -344,25 +346,28 @@ function drawDlg(){
    <p class="note" style="margin:0">Transfer ${ETB(q.total)} first, then upload the receipt here. Questions? Call ${esc(PHONE)}.</p>${slot('rcpt')}</section>
   <p class="err" id="bErr"></p><button class="btn" type="submit" id="bGo" style="justify-self:start" ${busy?'disabled':''}>Confirm booking · ${ETB(q.total)}</button>
   </form><aside class="sum">${stage(c,false)}<h3>${c.name}</h3>
-  <div class="rows"><div><span>${nice(B.start)}${air?'':' to '+nice(B.end)}</span><span>${q.days} day${q.days>1?'s':''}</span></div><div><span>${esc(occLabel(B.occ,B.occText))}</span><span>${B.driver==='with'?'With driver':'Self-drive'}</span></div><div><span>${ETB(c.rate)} × ${q.days} day${q.days>1?'s':''}</span><span>${ETB(q.total)}</span></div></div>
+  <div class="rows"><div><span>${day?nice(B.start)+', 2 AM to 2 PM':nice(B.start)+' to '+nice(B.end)}</span><span>${day?'12 hours':q.days+' days'}</span></div><div><span>${esc(occLabel(B.occ,B.occText))}</span><span>${B.driver==='with'?'With driver':'Self-drive'}</span></div><div><span>${ETB(c.rate)} × ${q.days} day${q.days>1?'s':''}</span><span>${ETB(q.total)}</span></div></div>
   <div class="rows tot"><div><span>Total</span><span>${ETB(q.total)}</span></div></div>
   <p style="margin:0;font-size:14px;opacity:.85">One price per day. Nothing else is added.</p></aside></div>`;
 }
-function keep(){if($('bX'))B.occText=$('bX').value;const g=id=>$(id)?.value;B.name=g('bN')??B.name;B.phone=g('bT')??B.phone;B.notes=g('bO')??B.notes;if($('bF'))B.flight=$('bF').value}
+function keep(){if($('bX'))B.occText=$('bX').value;const g=id=>$(id)?.value;B.name=g('bN')??B.name;B.phone=g('bT')??B.phone;B.notes=g('bO')??B.notes;}
 $('dlgIn').addEventListener('change',async e=>{const t=e.target;keep();
   if(t.type==='file'){const k=t.dataset.k,f=t.files[0];if(!f)return;const msg=m=>{const x=$('se-'+k);if(x)x.textContent=m};msg('Preparing photo…');
     try{B.docs[k]=await shrink(f)}catch(x){delete B.docs[k];$('slot-'+k).innerHTML=slotInner(k);msg('We could not read that photo. Try a JPG or PNG.');return}
     $('slot-'+k).innerHTML=slotInner(k);return}
-  if(t.id==='bS'){B.moved='';B.start=t.value;if(B.end<B.start)B.end=B.start}
+  if(t.id==='bS'){B.moved='';B.start=t.value;if(B.span==='day')B.end=B.start;else if(B.end<=B.start||B.end>addD(B.start,7))B.end=addD(B.start,1)}
   if(t.id==='bE'){B.moved='';B.end=t.value}if(t.name==='drv')B.driver=t.value;
   if(['bS','bE'].includes(t.id)||t.name==='drv')drawDlg()});
 $('dlgIn').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='dX'||t.dataset.close!==undefined){$('dlg').close();return}
   if(t.dataset.copy!==undefined){navigator.clipboard?.writeText(CBE.number.replace(/\s/g,'')).then(()=>t.textContent='Copied',()=>{}).catch(()=>{});return}
-  if(t.dataset.occ){keep();B.occ=t.dataset.occ;if(B.occ==='airport')B.end=B.start;drawDlg()}});
+  if(t.dataset.occ){keep();B.occ=t.dataset.occ;drawDlg()}
+  if(t.dataset.span){keep();B.span=t.dataset.span;B.moved='';B.end=B.span==='day'?B.start:addD(B.start,1);drawDlg()}});
 $('dlgIn').addEventListener('submit',async e=>{e.preventDefault();keep();
-  const err=m=>{$('bErr').textContent=m},end=B.occ==='airport'?B.start:B.end;
-  if(!B.start||!end||end<B.start)return err('Choose a return date on or after the pick-up date.');
+  const err=m=>{$('bErr').textContent=m},end=B.span==='day'?B.start:B.end;
+  if(!B.start||!end)return err('Choose your dates.');
+  if(B.span!=='day'&&(end<=B.start))return err('Choose a return date after the pick-up date.');
+  if(B.span!=='day'&&diff(B.start,end)>7)return err('The longest rental is 1 week (7 days).');
   if(B.start<TODAY)return err('Pick-up cannot be in the past.');
   if(!B.name.trim()||B.phone.replace(/\D/g,'').length<9)return err('Add your name and a phone number we can call.');
   if(!B.occ)return err('Choose the occasion.');
@@ -370,8 +375,8 @@ $('dlgIn').addEventListener('submit',async e=>{e.preventDefault();keep();
   for(const k of ['idf','idb',...(B.driver==='self'?['licf','licb']:[]),'rcpt'])if(!B.docs[k])return err(k==='rcpt'?'Add your bank transfer receipt after you pay.':'Add a photo: '+DOCS[k]+'.');
   if(clash(B.carId,B.start,end).length)return err('Sorry, this car was just booked for those dates. Pick other dates or another car.');
   const q=quote(),ref='AB-'+Math.random().toString(36).slice(2,6).toUpperCase(),np=B.name.trim().split(/\s+/);
-  const rec={ref,carId:B.carId,start:B.start,end,driver:B.driver,occ:B.occ,occText:B.occ==='other'?B.occText.trim().slice(0,60):'',total:Math.round(q.total),first:np[0]+(np[1]?' '+np[1][0]+'.':''),uid:uid||'',created:new Date().toISOString()};
-  const contact={ref,name:B.name.trim(),phone:B.phone.trim(),flight:B.flight.trim(),notes:B.notes.trim()};
+  const rec={ref,carId:B.carId,start:B.start,end,span:B.span==='day'?'day':'multi',driver:B.driver,occ:B.occ,occText:B.occ==='other'?B.occText.trim().slice(0,60):'',total:Math.round(q.total),first:np[0]+(np[1]?' '+np[1][0]+'.':''),uid:uid||'',created:new Date().toISOString()};
+  const contact={ref,name:B.name.trim(),phone:B.phone.trim(),notes:B.notes.trim()};
   $('bGo').disabled=true;$('bGo').textContent='Booking…';
   try{
     if(mode==='db'){if(!uid)throw {code:'nouid'};await db.doc(`contacts/${uid}/b/${ref}`).set(contact);for(const [k,v] of Object.entries(B.docs))await db.doc(`contacts/${uid}/d/${ref}_${k}`).set({ref,kind:k,img:v});await db.doc('bookings/'+ref).set(rec)}
@@ -379,7 +384,7 @@ $('dlgIn').addEventListener('submit',async e=>{e.preventDefault();keep();
   }catch(x){$('bGo').disabled=false;$('bGo').textContent='Confirm booking';return err(x&&x.code==='invalid_argument'?'Your access to this page lets you browse but not book. Ask AB Car Rental for booking access.':x&&x.code==='nouid'?'Please sign in to claude.ai so we can save your documents, then try again.':'We could not save the booking or your photos. Please try again.')}
   renderFleet(false);
   $('dlgIn').innerHTML=`<button class="x" id="dX" aria-label="Close">×</button><div class="done">${stage(q.c,false)}<p class="note" style="margin:0">Booking confirmed</p><div class="ref">${esc(ref)}</div>
-  <p style="max-width:32em;margin:0">${esc(q.c.name)}, ${nice(B.start)}${end!==B.start?' to '+nice(end):''}, ${B.driver==='with'?'with driver':'self-drive'}, for ${esc(B.occ==='other'?occLabel(B.occ,B.occText):occLabel(B.occ,B.occText).toLowerCase())}. Total ${ETB(q.total)}.</p>
+  <p style="max-width:32em;margin:0">${esc(q.c.name)}, ${B.span==='day'?nice(B.start)+', 12 hours (2:00 AM to 2:00 PM)':nice(B.start)+' to '+nice(end)}, ${B.driver==='with'?'with driver':'self-drive'}, for ${esc(B.occ==='other'?occLabel(B.occ,B.occText):occLabel(B.occ,B.occText).toLowerCase())}. Total ${ETB(q.total)}.</p>
   <p style="max-width:32em;margin:0">We received your documents and receipt. We will check the transfer of ${ETB(q.total)} to CBE account ${esc(CBE.number)} and call ${esc(B.phone)} to confirm. Questions? Call ${esc(PHONE)}.</p>
   <button class="btn" data-close>Done</button></div>`;
 });
@@ -431,7 +436,7 @@ function renderDetail(){
   const c=cr(b.carId),ch=ADM.cache[b.ref],ct=ch&&ch.contact,days=Math.max(1,diff(b.start,b.end));
   const row=(k,v)=>`<dt>${k}</dt><dd>${esc(v||'—')}</dd>`;
   D.innerHTML=`<div><h2 style="margin-bottom:8px">${esc(b.ref)}</h2><i class="tag ${b.verified?'v':'p'}">${b.verified?'Payment verified':'Payment pending'}</i></div>
-  <dl class="kv">${row('Placed',fmtDT(b.created))}${row('Car',c?c.name:b.carId)}${row('Pick-up',nice(b.start))}${row('Return',nice(b.end))}${row('Days',String(days))}${row('Driver',b.driver==='with'?'With driver':'Self-drive')}${row('Occasion',b.occ==='other'&&b.occText?b.occText:occName(b.occ))}${row('Total',ETB(+b.total||0))}
+  <dl class="kv">${row('Placed',fmtDT(b.created))}${row('Car',c?c.name:b.carId)}${b.start===b.end?row('Date',nice(b.start))+row('Duration','1 day (12 hours, 2:00 AM to 2:00 PM)'):row('Pick-up',nice(b.start))+row('Return',nice(b.end))+row('Days',String(days))}${row('Driver',b.driver==='with'?'With driver':'Self-drive')}${row('Occasion',b.occ==='other'&&b.occText?b.occText:occName(b.occ))}${row('Total',ETB(+b.total||0))}
   ${row('Customer name',ct&&ct.name)}${row('Phone',ct&&ct.phone)}${ct&&ct.flight?row('Flight',ct.flight):''}${row('Notes',ct&&ct.notes)}</dl>
   ${!ch?'<p class="note">Loading customer details…</p>':!ct?'<p class="note">No customer details are stored for this order.</p>':''}
   <div><h3 style="margin-bottom:10px">Documents</h3><div class="docs" id="odocs"></div></div>

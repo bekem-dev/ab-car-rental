@@ -193,12 +193,48 @@ nav{padding:12px max(5vw,16px)}
 @media(max-width:1000px){.trust .wrap{grid-template-columns:repeat(2,1fr)}.tcell:nth-child(3){border-left:0;padding-left:0}.tcell:nth-child(n+3){border-top:1px solid var(--line)}.steps{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:960px){.hc .in{max-width:none}.hero h1{font-size:clamp(46px,13vw,80px)}}
 @media(max-width:600px){.trust .wrap{grid-template-columns:1fr}.tcell,.tcell:nth-child(3){border-left:0;padding:22px 0;border-top:1px solid var(--line)}.tcell:first-child{border-top:0}.steps{grid-template-columns:1fr}}
+
+/* pass 2: identity and detail */
+::selection{background:var(--cy);color:var(--bg)}
+html{scrollbar-color:var(--pur) var(--bg)}
+a:focus-visible,.lnk:focus-visible{outline:3px solid var(--cy);outline-offset:3px;border-radius:6px}
+nav{background:linear-gradient(180deg,rgb(10 14 39/.92),rgb(10 14 39/.72))}
+nav .links{gap:14px}
+nav .links a.navcall{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:15px;white-space:nowrap}
+nav .links a.navcall:hover{border-color:var(--cy);color:var(--cy);box-shadow:0 0 18px rgb(0 240 255/.25)}
+nav .links a.navcall svg{color:var(--cy)}
+.hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:58%;z-index:2;pointer-events:none;background:linear-gradient(rgb(0 240 255/.08) 1px,transparent 1px) 0 0/100% 46px,linear-gradient(90deg,rgb(0 240 255/.08) 1px,transparent 1px) 0 0/46px 100%;-webkit-mask:linear-gradient(90deg,#000 10%,transparent);mask:linear-gradient(90deg,#000 10%,transparent)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;z-index:2;pointer-events:none;background:linear-gradient(0deg,rgb(0 240 255/.12),transparent)}
+.hero h1{background:linear-gradient(180deg,#fff 20%,#b9c4ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 22px rgb(0 240 255/.35))}
+.fhead{display:flex;justify-content:space-between;align-items:end;gap:18px 40px;flex-wrap:wrap;margin-bottom:28px}
+.fhead h2{margin:0}.fhead .sub{margin:0;max-width:26em;color:var(--mut);font-size:16px}
+#fleet{background:radial-gradient(50% 40% at 0% 0%,rgb(91 54 166/.22),transparent 70%),var(--bg)}
+.tools{padding:14px;border:1px solid var(--line);border-radius:20px;background:rgb(18 24 71/.55);backdrop-filter:blur(6px);align-items:flex-end}.tools .dayf{flex:none}
+.tools input[type=search]{background:#080c28}
+.car{border-radius:20px;background:linear-gradient(180deg,#161c55,#0b1034)}
+.specs span{display:inline-flex;align-items:center;gap:6px}.specs svg{opacity:.8}
+.car h3{font-size:30px;letter-spacing:.02em}
+.dlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:-4px;letter-spacing:.04em}
+.dlab i{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}.dlab .lf{background:rgb(55 245 165/.55)}.dlab .lb{background:var(--no)}
+.price{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.price strong{font-size:24px;color:#fff;text-shadow:0 0 16px rgb(0 240 255/.35)}
+.price .btn::after{content:"→";font-size:18px;transition:transform .2s}.price .btn:hover::after{transform:translateX(4px)}
+.pill{backdrop-filter:blur(6px)}
+.how .steps li{transition:transform .25s,border-color .25s}.how .steps li:hover{transform:translateY(-4px);border-color:var(--cy)}
+.how .steps li:not(:last-child)::after{content:"";position:absolute;top:45px;left:calc(100% - 1px);width:23px;height:2px;background:linear-gradient(90deg,var(--cy),transparent)}
+footer{background:linear-gradient(180deg,#0a0e27,#060818);border-top:1px solid var(--cy);box-shadow:0 -1px 40px rgb(0 240 255/.18)}
+footer h3{font:400 13px Audiowide,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+footer .cols>div:first-child p{max-width:22em}
+footer .legal{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+@media(max-width:1000px){.how .steps li::after{display:none}}
+@media(max-width:960px){.hero::before{display:none}.hero::after{display:none}}
+@media(max-width:520px){nav .wrap{flex-wrap:nowrap;gap:10px}nav .links{margin-left:auto;gap:10px}nav .links a.navcall{padding:10px;min-width:44px;min-height:44px;justify-content:center}nav .links a.navcall .phone{display:none}.logo{font-size:17px}}
 </style>
 </head>
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#top"><b>AB</b>Car Rental</a>
-  <div class="links"><a href="#contact">Contact</a></div>
+  <div class="links"><a class="navcall" data-tel href="#contact" aria-label="Call us"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span class="phone"></span></a><a href="#contact">Contact</a></div>
 </div></nav>
 
 <header class="hero" id="top">
@@ -223,7 +259,7 @@ nav{padding:12px max(5vw,16px)}
 </div></section>
 <main>
 <section class="band" id="fleet"><div class="wrap">
-  <p class="eyebrow">Our cars</p><h2 style="margin-bottom:22px">Available cars</h2>
+  <div class="fhead"><div><p class="eyebrow">Our cars</p><h2>Available cars</h2></div><p class="sub">Search a car, check the day you need, and book in a few minutes.</p></div>
   <div class="banner" id="banner" hidden></div>
   <div class="tools"><input type="search" id="qText" placeholder="Search a car" aria-label="Search a car"><label class="dayf">Check a day<input type="date" id="qDay" aria-label="Check availability on this day"></label></div>
   <div class="grid" id="cars"></div>
@@ -245,7 +281,7 @@ nav{padding:12px max(5vw,16px)}
   <div><h3>Visit us</h3><p>Bole Road, near Edna Mall</p><p>Addis Ababa, Ethiopia</p><p>Open daily, 7:00 to 21:00</p></div>
   <div><h3>Talk to us</h3><p>Phone: <a class="tel phone" href="#contact"></a></p><p>Pay by CBE bank transfer</p></div>
   <div><h3>Note</h3><p>Phone number, address and bank account are sample content to replace with your own.</p></div>
-</div></footer>
+</div><div class="wrap legal"><span>© <span id="yr">2026</span> AB Car Rental, Addis Ababa</span><span>Prices in Ethiopian birr (ETB), per day</span></div></footer>
 <dialog id="admDlg" aria-label="Admin dashboard"><button class="x" id="admX" aria-label="Close">×</button><div id="admIn"></div></dialog>
 <dialog id="dlg" aria-label="Book a car"><div id="dlgIn"></div></dialog>
 
@@ -359,8 +395,8 @@ function renderFleet(anim){
     const cl=clash(c.id,s,e),bk=cl.length>0;
     const days=Array.from({length:14},(_,k)=>{const d=addD(TODAY,k);return `<i class="${S.bookings.some(b=>b.carId===c.id&&overlaps(b,d,d))?'b':''}${d>=s&&d<=e?' s':''}" title="${nice(d)}"></i>`}).join('');
     return `<article class="car${anim?' anim':''}" style="--i:${i}"><span class="pill ${bk?'no':'ok'}">${bk?'Unavailable':'Available'} · ${s===TODAY?'today':nice(s)}</span>${stage(c)}
-    <div class="body"><h3>${esc(c.name)}</h3><div class="specs"><span>${esc(c.seats)} seats</span><span>${esc(c.gear)}</span><span class="${c.ev?'ev':''}">${esc(c.fuel)}</span></div>
-    <div class="days" aria-label="Next 14 days: green is free, pink is booked">${days}</div><div class="note">${esc(DRV[c.drive])}</div>${bk?`<div class="note" style="color:var(--no)">Booked on this day. Tap Book to choose another day.</div>`:''}
+    <div class="body"><h3>${esc(c.name)}</h3><div class="specs"><span><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg>${esc(c.seats)} seats</span><span><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/></svg>${esc(c.gear)}</span><span class="${c.ev?'ev':''}"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h14M16 9h2a2 2 0 0 1 2 2v5a1.500 1.500 0 0 0 3 0V9l-3-3"/></svg>${esc(c.fuel)}</span></div>
+    <div class="dlab"><span>Next 14 days</span><span><i class="lf"></i>Free<i class="lb"></i>Booked</span></div><div class="days" aria-label="Next 14 days: green is free, pink is booked">${days}</div><div class="note">${esc(DRV[c.drive])}</div>${bk?`<div class="note" style="color:var(--no)">Booked on this day. Tap Book to choose another day.</div>`:''}
     <div class="price"><div><strong>${ETB(c.rate)}</strong> <small>/ day</small></div><button class="btn" data-book="${c.id}">Book</button></div></div></article>`}).join('')
     :`<div class="empty" style="grid-column:1/-1">No cars match your search.</div>`;
   if(ADM.on&&$('admDlg').open)renderAdminList();
@@ -517,7 +553,7 @@ $('admIn').addEventListener('click',async e=>{
 $('qDay').value=TODAY;$('qDay').min=TODAY;
 $('qDay').addEventListener('change',e=>{const v=e.target.value&&e.target.value>=TODAY?e.target.value:TODAY;S.start=S.end=v;e.target.value=v;renderFleet(false)});
 
-document.querySelectorAll('.phone').forEach(e=>{e.textContent=PHONE;e.href='tel:'+PHONE.replace(/\s/g,'')});
+document.querySelectorAll('.phone').forEach(e=>{e.textContent=PHONE;e.href='tel:'+PHONE.replace(/\s/g,'')});document.querySelectorAll('[data-tel]').forEach(a=>a.href='tel:'+PHONE.replace(/\s/g,''));const yr=document.getElementById('yr');if(yr)yr.textContent=new Date().getFullYear();
 S.bookings=local.get();FL=lf.get();buildFleet();buildHero();renderFleet(true);
 
 /* shared bookings */

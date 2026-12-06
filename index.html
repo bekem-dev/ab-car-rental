@@ -233,12 +233,12 @@ function buildFleet(){
   for(const c of m){const o=FL[c.id];if(o&&typeof o==='object'){const x={...c};
     if(typeof o.name==='string'&&o.name.trim())x.name=o.name;if(typeof o.cls==='string'&&o.cls)x.cls=o.cls;
     if(+o.seats>0)x.seats=+o.seats;if(typeof o.gear==='string'&&o.gear)x.gear=o.gear;if(typeof o.fuel==='string'&&o.fuel){x.fuel=o.fuel;x.ev=/electric/i.test(o.fuel)?1:0}
-    if(+o.rate>0)x.rate=+o.rate;if('driverOpt' in o)x.driverOpt=o.driverOpt?1:0;x.hidden=!!o.hidden;
+    if(+o.rate>0)x.rate=+o.rate;if('driverOpt' in o)x.driverOpt=o.driverOpt?1:0;x.hidden=!!o.hidden||!!o.deleted;x.deleted=!!o.deleted;
     if(Array.isArray(o.imgs)&&o.imgs.length)x.photos=o.imgs.filter(v=>typeof v==='string'&&v.startsWith('data:image/'));
     out.push(x)}else out.push(c)}
   for(const [id,o] of Object.entries(FL)){if(BASE.some(c=>c.id===id)||!o||!o.custom||typeof o.name!=='string'||!Array.isArray(o.imgs))continue;
     const ph=o.imgs.filter(v=>typeof v==='string'&&v.startsWith('data:image/'));if(!ph.length||!(+o.rate>0))continue;
-    out.push({id,name:o.name,cls:o.cls||'Car',ev:/electric/i.test(o.fuel||'')?1:0,driverOpt:o.driverOpt?1:0,seats:+o.seats||5,gear:o.gear||'Automatic',fuel:o.fuel||'Petrol',rate:+o.rate,hidden:!!o.hidden,custom:1,ts:+o.ts||0,photos:ph})}
+    out.push({id,name:o.name,cls:o.cls||'Car',ev:/electric/i.test(o.fuel||'')?1:0,driverOpt:o.driverOpt?1:0,seats:+o.seats||5,gear:o.gear||'Automatic',fuel:o.fuel||'Petrol',rate:+o.rate,hidden:!!o.hidden||!!o.deleted,deleted:!!o.deleted,custom:1,ts:+o.ts||0,photos:ph})}
   out.forEach(c=>c.n=c.photos.length);
   ALL=out.sort((a,b)=>ordOf(a.id)-ordOf(b.id)||(a.ts||0)-(b.ts||0));CARS=ALL.filter(c=>!c.hidden);HERO=CARS.map(c=>c.id)}
 const OCC=[
@@ -471,7 +471,7 @@ async function deleteFleetDoc(id){
   if(mode==='db'){await db.doc('fleet/'+id).delete();return}
   const all=lf.get();delete all[id];lf.set(all);FL=all;applyFleet()}
 const FUELS=['Petrol','Diesel','Electric','Hybrid'],CLASSES=['Economy','Sedan','SUV','Van','Luxury'],GEARS=['Automatic','Manual'];
-function carDoc(c,over){const o=FL[c.id]||{};return {id:c.id,name:c.name,cls:c.cls,seats:c.seats,gear:c.gear,fuel:c.fuel,rate:c.rate,driverOpt:c.driverOpt?1:0,hidden:!!c.hidden,custom:c.custom?1:0,ts:c.ts||o.ts||0,...(Array.isArray(o.imgs)&&o.imgs.length?{imgs:o.imgs}:{}),...over}}
+function carDoc(c,over){const o=FL[c.id]||{};return {id:c.id,name:c.name,cls:c.cls,seats:c.seats,gear:c.gear,fuel:c.fuel,rate:c.rate,driverOpt:c.driverOpt?1:0,hidden:!!c.hidden,deleted:c.deleted?1:0,custom:c.custom?1:0,ts:c.ts||o.ts||0,...(Array.isArray(o.imgs)&&o.imgs.length?{imgs:o.imgs}:{}),...over}}
 function renderCars(){
   const P=$('carsPane');if(!P)return;
   if(ADM.edit){const f=ADM.edit,opt=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
@@ -485,9 +485,9 @@ function renderCars(){
     ${f.imgs.length<4?`<label class="up" style="margin-top:10px"><input type="file" accept="image/*" multiple id="cfI"><span>${f.imgs.length?'Add more photos':'Choose photos'}</span></label>`:''}</div>
     ${f.builtin&&f.keepOld?'<p class="note" style="margin:0">Current photos are kept unless you add new ones.</p>':''}
     <p class="err" id="cfE"></p><div class="row"><button class="btn" type="submit">Save car</button><button class="btn alt" type="button" data-cancel>Cancel</button></div></form>`;return}
-  P.innerHTML=`<div class="row" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><p class="note" style="margin:0">Change a price and tap Save. Hidden cars do not show on the website.</p><button class="btn" data-addcar>Add a new car</button></div>
-  ${ALL.map(c=>`<div class="crow ${c.hidden?'hid':''}" data-car="${esc(c.id)}"><div class="th"><img src="${esc(c.photos[0])}" alt=""></div><div><b>${esc(c.name)}</b><small>${esc(c.cls)} · ${esc(c.seats)} seats · ${esc(c.gear)} · ${esc(c.fuel)}${c.driverOpt?' · driver option':''}${c.hidden?' · hidden':''}</small><span class="err" data-msg></span></div>
-  <div class="acts"><input type="number" min="1" step="1" value="${c.rate}" aria-label="Price per day for ${esc(c.name)}" data-price><button class="btn" style="min-height:40px;padding:6px 14px" data-saveprice>Save</button><button class="btn alt" style="min-height:40px;padding:6px 14px" data-editcar>Edit</button><button class="btn danger" style="min-height:40px;padding:6px 14px" data-hide>${c.hidden?'Show':'Hide'}</button>${c.custom?'<button class="btn danger" style="min-height:40px;padding:6px 14px" data-delcar>Delete</button>':''}</div></div>`).join('')}`;
+  P.innerHTML=`<div class="row" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><p class="note" style="margin:0">Change a price and tap Save. Deleted cars are removed from the website.</p><button class="btn" data-addcar>Add a new car</button></div>
+  ${ALL.filter(c=>!c.deleted).map(c=>`<div class="crow" data-car="${esc(c.id)}"><div class="th"><img src="${esc(c.photos[0])}" alt=""></div><div><b>${esc(c.name)}</b><small>${esc(c.cls)} · ${esc(c.seats)} seats · ${esc(c.gear)} · ${esc(c.fuel)}${c.driverOpt?' · driver option':''}</small><span class="err" data-msg></span></div>
+  <div class="acts"><input type="number" min="1" step="1" value="${c.rate}" aria-label="Price per day for ${esc(c.name)}" data-price><button class="btn" style="min-height:40px;padding:6px 14px" data-saveprice>Save</button><button class="btn alt" style="min-height:40px;padding:6px 14px" data-editcar>Edit</button><button class="btn danger" style="min-height:40px;padding:6px 14px" data-delcar>Delete</button></div></div>`).join('')}`;
 }
 function readCf(){const f=ADM.edit;if(!f||!$('cfN'))return;f.name=$('cfN').value;f.cls=$('cfC').value;f.fuel=$('cfF').value;f.gear=$('cfG').value;f.seats=$('cfS').value;f.rate=$('cfP').value;f.driverOpt=$('cfD').checked}
 function shrinkCar(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('read'))};im.onload=()=>{URL.revokeObjectURL(url);
@@ -509,10 +509,9 @@ $('admIn').addEventListener('click',async e=>{
   try{
   if(e.target.closest('[data-saveprice]')){const v=Math.round(+row.querySelector('[data-price]').value);if(!(v>0)){msg('Enter a price above 0.');return}
     await saveFleetDoc(c.id,carDoc(c,{rate:v}));msg('');const b=e.target.closest('button');b.textContent='Saved';setTimeout(()=>{b.textContent='Save'},1500);return}
-  if(e.target.closest('[data-hide]')){await saveFleetDoc(c.id,carDoc(c,{hidden:!c.hidden}));return}
   if(e.target.closest('[data-editcar]')){const o=FL[c.id]||{};ADM.edit={id:c.id,builtin:!!c.builtin,keepOld:1,name:c.name,cls:c.cls,fuel:c.fuel,gear:c.gear,seats:c.seats,rate:c.rate,driverOpt:!!c.driverOpt,imgs:Array.isArray(o.imgs)?[...o.imgs]:(c.custom?[...c.photos]:[]),changed:0};
     if(c.builtin&&!ADM.edit.imgs.length)ADM.edit.imgs=[];renderCars();return}
-  const d=e.target.closest('[data-delcar]');if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Tap again to delete';return}await deleteFleetDoc(c.id);return}
+  const d=e.target.closest('[data-delcar]');if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Tap again to delete';return}await saveFleetDoc(c.id,carDoc(c,{deleted:1,hidden:true}));return}
   }catch(x){fail()}
 });
 $('admIn').addEventListener('submit',async e=>{if(e.target.id!=='cf')return;e.preventDefault();readCf();const f=ADM.edit,er=$('cfE');
@@ -521,7 +520,7 @@ $('admIn').addEventListener('submit',async e=>{if(e.target.id!=='cf')return;e.pr
   if(!f.id&&!f.imgs.length)return er.textContent='Add at least one photo.';
   if(f.imgs.join('').length>235000)return er.textContent='The photos are too big together. Remove one.';
   const id=f.id||'c'+Date.now().toString(36);
-  const doc={id,name,cls:f.cls,seats,gear:f.gear,fuel:f.fuel,rate,driverOpt:f.driverOpt?1:0,hidden:f.id?!!(cr(id)&&cr(id).hidden):false,custom:f.builtin?0:1,ts:f.id?(cr(id)&&cr(id).ts)||0:Date.now()};
+  const doc={id,name,cls:f.cls,seats,gear:f.gear,fuel:f.fuel,rate,driverOpt:f.driverOpt?1:0,hidden:false,deleted:0,custom:f.builtin?0:1,ts:f.id?(cr(id)&&cr(id).ts)||0:Date.now()};
   if(f.imgs.length)doc.imgs=f.imgs;
   er.textContent='Saving…';
   try{await saveFleetDoc(id,doc);ADM.edit=null;renderCars()}catch(x){er.textContent=mode==='db'&&!isOwner?'Sign in to claude.ai as the owner to save changes.':'Could not save. The photos may be too big. Try fewer photos.'}});

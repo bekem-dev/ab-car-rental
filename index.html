@@ -252,9 +252,18 @@ const local={get(){try{return JSON.parse(localStorage.getItem('abBookings')||'[]
 const overlaps=(b,s,e)=>b.start<=e&&b.end>=s;
 const clash=(c,s,e)=>S.bookings.filter(b=>b.carId===c&&overlaps(b,s,e));
 
+/* forgiving search: brand, model, nicknames, fuel, and small typos */
+const ALIAS={yuan:'byd yuan up atto 1 electric ev',dzire:'suzuki dzire desire dezire swift sedan petrol',avante:'hyundai avante elantra sedan petrol',creta:'hyundai creta suv petrol',id4:'volkswagen vw id4 id 4 electric ev driver',song:'byd song plus electric ev',bz4:'toyota bz4x bz4 bz 4 electric ev awd',id6:'volkswagen vw id6 id 6 electric ev 7 seats',v8:'toyota land cruiser landcruiser v8 lc 4x4 diesel 7 seats'};
+const norm=t=>String(t).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean);
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function matches(c,q){
+  const toks=norm(q);if(!toks.length)return true;
+  const words=norm(c.name+' '+c.cls+' '+c.fuel+' '+(ALIAS[c.id]||'')),hay=words.join(' ');
+  return toks.every(t=>hay.includes(t)||(t.length>=4&&words.some(w=>lev(t,w)<=(t.length>=6?2:1))));
+}
 function renderFleet(anim){
   const s=S.start,e=S.end;
-  const list=CARS.filter(c=>!S.text||c.name.toLowerCase().includes(S.text.toLowerCase())).sort((a,b)=>a.rate-b.rate);
+  const list=CARS.filter(c=>matches(c,S.text)).sort((a,b)=>a.rate-b.rate);
   $('cars').innerHTML=list.length?list.map((c,i)=>{
     const cl=clash(c.id,s,e),bk=cl.length>0,until=bk?cl.reduce((m,b)=>b.end>m?b.end:m,''):'';
     const days=Array.from({length:14},(_,k)=>{const d=addD(TODAY,k);return `<i class="${S.bookings.some(b=>b.carId===c.id&&overlaps(b,d,d))?'b':''}${d>=s&&d<=e?' s':''}" title="${nice(d)}"></i>`}).join('');

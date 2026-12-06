@@ -218,13 +218,14 @@ const BASE=[
  {id:'dzire',name:'Suzuki Dzire',cls:'Economy',n:2,seats:5,gear:'Manual',fuel:'Petrol',rate:3500},
  {id:'avante',name:'Hyundai Avante',cls:'Sedan',n:1,seats:5,gear:'Automatic',fuel:'Petrol',rate:5000},
  {id:'creta',name:'Hyundai Creta',cls:'SUV',n:2,seats:5,gear:'Automatic',fuel:'Petrol',rate:5500},
- {id:'id4',name:'Volkswagen ID.4',cls:'SUV',ev:1,driverOpt:1,n:3,seats:5,gear:'Automatic',fuel:'Electric',rate:7000},
+ {id:'id4',name:'Volkswagen ID.4',cls:'SUV',ev:1,drive:'both',n:3,seats:5,gear:'Automatic',fuel:'Electric',rate:7000},
  {id:'song',name:'BYD Song Plus',cls:'SUV',ev:1,n:1,seats:5,gear:'Automatic',fuel:'Electric',rate:7500},
  {id:'bz4',name:'Toyota bZ4X',cls:'SUV',ev:1,n:3,seats:5,gear:'Automatic, AWD',fuel:'Electric',rate:8000},
  {id:'id6',name:'Volkswagen ID.6',cls:'SUV',ev:1,n:2,seats:7,gear:'Automatic',fuel:'Electric',rate:9500},
  {id:'v8',name:'Toyota Land Cruiser V8',cls:'SUV',n:5,seats:7,gear:'Automatic, 4x4',fuel:'Diesel',rate:16000}
 ];
 const BASEORD=['v8','id6','song','creta','bz4','id4','yuan','avante','dzire'];
+const DRV={self:'Self-drive only',driver:'With driver only',both:'Self-drive or with driver'};
 let FL={},ALL=[],CARS=[],HERO=[];
 const ordOf=id=>{const i=BASEORD.indexOf(id);return i<0?100:i};
 function buildFleet(){
@@ -233,13 +234,13 @@ function buildFleet(){
   for(const c of m){const o=FL[c.id];if(o&&typeof o==='object'){const x={...c};
     if(typeof o.name==='string'&&o.name.trim())x.name=o.name;if(typeof o.cls==='string'&&o.cls)x.cls=o.cls;
     if(+o.seats>0)x.seats=+o.seats;if(typeof o.gear==='string'&&o.gear)x.gear=o.gear;if(typeof o.fuel==='string'&&o.fuel){x.fuel=o.fuel;x.ev=/electric/i.test(o.fuel)?1:0}
-    if(+o.rate>0)x.rate=+o.rate;if('driverOpt' in o)x.driverOpt=o.driverOpt?1:0;x.hidden=!!o.hidden||!!o.deleted;x.deleted=!!o.deleted;
+    if(+o.rate>0)x.rate=+o.rate;if(DRV[o.drive])x.drive=o.drive;else if('driverOpt' in o)x.drive=o.driverOpt?'both':'self';x.hidden=!!o.hidden||!!o.deleted;x.deleted=!!o.deleted;
     if(Array.isArray(o.imgs)&&o.imgs.length)x.photos=o.imgs.filter(v=>typeof v==='string'&&v.startsWith('data:image/'));
     out.push(x)}else out.push(c)}
   for(const [id,o] of Object.entries(FL)){if(BASE.some(c=>c.id===id)||!o||!o.custom||typeof o.name!=='string'||!Array.isArray(o.imgs))continue;
     const ph=o.imgs.filter(v=>typeof v==='string'&&v.startsWith('data:image/'));if(!ph.length||!(+o.rate>0))continue;
-    out.push({id,name:o.name,cls:o.cls||'Car',ev:/electric/i.test(o.fuel||'')?1:0,driverOpt:o.driverOpt?1:0,seats:+o.seats||5,gear:o.gear||'Automatic',fuel:o.fuel||'Petrol',rate:+o.rate,hidden:!!o.hidden||!!o.deleted,deleted:!!o.deleted,custom:1,ts:+o.ts||0,photos:ph})}
-  out.forEach(c=>c.n=c.photos.length);
+    out.push({id,name:o.name,cls:o.cls||'Car',ev:/electric/i.test(o.fuel||'')?1:0,drive:DRV[o.drive]?o.drive:(o.driverOpt?'both':'self'),seats:+o.seats||5,gear:o.gear||'Automatic',fuel:o.fuel||'Petrol',rate:+o.rate,hidden:!!o.hidden||!!o.deleted,deleted:!!o.deleted,custom:1,ts:+o.ts||0,photos:ph})}
+  out.forEach(c=>{c.n=c.photos.length;c.drive=DRV[c.drive]?c.drive:'self'});
   ALL=out.sort((a,b)=>ordOf(a.id)-ordOf(b.id)||(a.ts||0)-(b.ts||0));CARS=ALL.filter(c=>!c.hidden);HERO=CARS.map(c=>c.id)}
 const OCC=[
  {id:'wedding',name:'Wedding',txt:'Arrive in style on the big day. Pick a clean, modern car for the couple or the family.',perks:['Clean, modern cars','Book several cars for the convoy','Pay by CBE bank transfer'],cars:['v8','id6','id4','avante'],icon:'M20 6c-4 0-7 3-7 7 0 6 7 10 7 10s7-4 7-10c0-4-3-7-7-7z M8 30h24 M12 34h16'},
@@ -309,7 +310,7 @@ function renderFleet(anim){
     const days=Array.from({length:14},(_,k)=>{const d=addD(TODAY,k);return `<i class="${S.bookings.some(b=>b.carId===c.id&&overlaps(b,d,d))?'b':''}${d>=s&&d<=e?' s':''}" title="${nice(d)}"></i>`}).join('');
     return `<article class="car${anim?' anim':''}" style="--i:${i}"><span class="pill ${bk?'no':'ok'}">${bk?'Unavailable':'Available'} · ${s===TODAY?'today':nice(s)}</span>${stage(c)}
     <div class="body"><h3>${esc(c.name)}</h3><div class="specs"><span>${esc(c.seats)} seats</span><span>${esc(c.gear)}</span><span class="${c.ev?'ev':''}">${esc(c.fuel)}</span></div>
-    <div class="days" aria-label="Next 14 days: green is free, pink is booked">${days}</div><div class="note">${c.driverOpt?'Self-drive, or with a driver':'Self-drive only'}</div>${bk?`<div class="note" style="color:var(--no)">Booked on this day. Tap Book to choose another day.</div>`:''}
+    <div class="days" aria-label="Next 14 days: green is free, pink is booked">${days}</div><div class="note">${esc(DRV[c.drive])}</div>${bk?`<div class="note" style="color:var(--no)">Booked on this day. Tap Book to choose another day.</div>`:''}
     <div class="price"><div><strong>${ETB(c.rate)}</strong> <small>/ day</small></div><button class="btn" data-book="${c.id}">Book</button></div></div></article>`}).join('')
     :`<div class="empty" style="grid-column:1/-1">No cars match your search.</div>`;
   if(ADM.on&&$('admDlg').open)renderAdminList();
@@ -327,16 +328,16 @@ const slotInner=k=>{const have=B.docs[k];return `<span class="slabel">${lab(k,B.
 const slot=k=>`<div class="slot" id="slot-${k}">${slotInner(k)}</div>`;
 function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('read'))};im.onload=()=>{URL.revokeObjectURL(url);let max=1400,q=.78;for(let t=0;t<10;t++){const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*r));c.height=Math.max(1,Math.round(im.height*r));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<200000){res(d);return}q=Math.max(.45,q-.06);max=Math.round(max*.85)}rej(new Error('big'))};im.src=url})}
 function drawDlg(){
-  const q=quote(),c=q.c,day=B.span==='day';if(!c.driverOpt)B.driver='self';if(day)B.end=B.start;
+  const q=quote(),c=q.c,day=B.span==='day';if(c.drive==='self')B.driver='self';else if(c.drive==='driver')B.driver='with';if(day)B.end=B.start;
   const busy=clash(B.carId,B.start,B.end).length>0;
   $('dlgIn').innerHTML=`<button class="x" id="dX" aria-label="Close">×</button><div class="dlg"><form class="form" id="bf">
   <section><h3>How long?</h3><div class="chips"><button type="button" class="chip" data-span="day" aria-pressed="${day}">1 day · 12 hours</button><button type="button" class="chip" data-span="multi" aria-pressed="${!day}">2 to 7 days</button></div>
   ${day?`<label class="f">Pick-up date<input type="date" id="bS" min="${TODAY}" value="${B.start}" required></label><p class="note" style="margin:0">A 1-day rental is 12 hours, from 2:00 AM to 2:00 PM. For longer, choose 2 to 7 days.</p>`
   :`<div class="two"><label class="f">Pick-up date<input type="date" id="bS" min="${TODAY}" value="${B.start}" required></label><label class="f">Return date<input type="date" id="bE" min="${addD(B.start,1)}" max="${addD(B.start,7)}" value="${B.end}" required></label></div><p class="note" style="margin:0">The longest rental is 1 week (7 days).</p>`}
   ${B.moved?`<p class="av-no">This car is unavailable on ${nice(B.moved)}. We picked its next free day. You can change the dates.</p>`:''}<p class="${busy?'av-no':'av-ok'}">${busy?'Unavailable on these dates. Pick other dates.':'Available on these dates.'}</p></section>
-  <section><h3>${c.driverOpt?'Driver or self-drive?':'Self-drive'}</h3>${c.driverOpt?`<div class="opts">
+  <section><h3>${c.drive==='both'?'Driver or self-drive?':c.drive==='driver'?'With driver':'Self-drive'}</h3>${c.drive==='both'?`<div class="opts">
    <label class="opt"><input type="radio" name="drv" value="self" ${B.driver==='self'?'checked':''}><b>Self-drive</b><span>You drive. Bring your driving licence on pick-up.</span></label>
-   <label class="opt"><input type="radio" name="drv" value="with" ${B.driver==='with'?'checked':''}><b>With driver</b><span>A driver comes with the car, same daily price.</span></label></div>`:`<p class="note" style="margin:0">This car is rented self-drive. Bring a valid driving licence.</p>`}
+   <label class="opt"><input type="radio" name="drv" value="with" ${B.driver==='with'?'checked':''}><b>With driver</b><span>A driver comes with the car, same daily price.</span></label></div>`:c.drive==='driver'?`<p class="note" style="margin:0">This car comes with a driver. The price per day stays the same.</p>`:`<p class="note" style="margin:0">This car is rented self-drive. Bring a valid driving licence.</p>`}
 </section>
   <section><h3>What is the occasion?</h3><div class="chips">${DLG_OCC.map(id=>`<button type="button" class="chip" data-occ="${id}" aria-pressed="${id===B.occ}">${occName(id)}</button>`).join('')}</div>
    ${B.occ==='other'?`<label class="f">Write your occasion<input id="bX" value="${esc(B.occText)}" maxlength="60" placeholder="e.g. Graduation, business trip" required></label>`:''}
@@ -480,7 +481,7 @@ async function deleteFleetDoc(id){
   if(mode==='db'){await db.doc('fleet/'+id).delete();return}
   const all=lf.get();delete all[id];lf.set(all);FL=all;applyFleet()}
 const FUELS=['Petrol','Diesel','Electric','Hybrid'],CLASSES=['Economy','Sedan','SUV','Van','Luxury'],GEARS=['Automatic','Manual'];
-function carDoc(c,over){const o=FL[c.id]||{};return {id:c.id,name:c.name,cls:c.cls,seats:c.seats,gear:c.gear,fuel:c.fuel,rate:c.rate,driverOpt:c.driverOpt?1:0,hidden:!!c.hidden,deleted:c.deleted?1:0,custom:c.custom?1:0,ts:c.ts||o.ts||0,...(Array.isArray(o.imgs)&&o.imgs.length?{imgs:o.imgs}:{}),...over}}
+function carDoc(c,over){const o=FL[c.id]||{};return {id:c.id,name:c.name,cls:c.cls,seats:c.seats,gear:c.gear,fuel:c.fuel,rate:c.rate,drive:c.drive,hidden:!!c.hidden,deleted:c.deleted?1:0,custom:c.custom?1:0,ts:c.ts||o.ts||0,...(Array.isArray(o.imgs)&&o.imgs.length?{imgs:o.imgs}:{}),...over}}
 function renderCars(){
   const P=$('carsPane');if(!P)return;
   if(ADM.edit){const f=ADM.edit,opt=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
@@ -489,16 +490,16 @@ function renderCars(){
     <div class="two"><label class="f">Class<select id="cfC">${opt(CLASSES,f.cls)}</select></label><label class="f">Fuel<select id="cfF">${opt(FUELS,f.fuel)}</select></label></div>
     <div class="two"><label class="f">Gearbox<select id="cfG">${opt(GEARS,f.gear)}</select></label><label class="f">Seats<input id="cfS" type="number" min="1" max="20" step="1" value="${esc(f.seats)}" required></label></div>
     <label class="f">Price per day (ETB)<input id="cfP" type="number" min="1" step="1" value="${esc(f.rate)}" required></label>
-    <label class="f" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" id="cfD" style="width:22px;height:22px;min-height:0" ${f.driverOpt?'checked':''}> Customers can also choose a driver for this car (same price)</label>
+    <fieldset class="f" style="border:0;padding:0;margin:0"><legend class="slabel">Who drives this car?</legend><div class="row">${Object.entries(DRV).map(([k,v])=>`<label style="display:flex;gap:8px;align-items:center;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px"><input type="radio" name="cfD" value="${k}" ${f.drive===k?'checked':''} style="width:20px;height:20px;min-height:0"> ${v}</label>`).join('')}</div></fieldset>
     <div><span class="slabel">Photos (first photo is the main one, up to 4)</span><div class="ph">${f.imgs.map((v,i)=>`<figure><img src="${esc(v)}" alt="Photo ${i+1}"><button type="button" data-rmimg="${i}" aria-label="Remove photo ${i+1}">×</button></figure>`).join('')}</div>
     ${f.imgs.length<4?`<label class="up" style="margin-top:10px"><input type="file" accept="image/*" multiple id="cfI"><span>${f.imgs.length?'Add more photos':'Choose photos'}</span></label>`:''}</div>
     ${f.builtin&&f.keepOld?'<p class="note" style="margin:0">Current photos are kept unless you add new ones.</p>':''}
     <p class="err" id="cfE"></p><div class="row"><button class="btn" type="submit">Save car</button><button class="btn alt" type="button" data-cancel>Cancel</button></div></form>`;return}
   P.innerHTML=`<div class="row" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><p class="note" style="margin:0">Change a price and tap Save. Deleted cars are removed from the website.</p><button class="btn" data-addcar>Add a new car</button></div>
-  ${ALL.filter(c=>!c.deleted).map(c=>`<div class="crow" data-car="${esc(c.id)}"><div class="th"><img src="${esc(c.photos[0])}" alt=""></div><div><b>${esc(c.name)}</b><small>${esc(c.cls)} · ${esc(c.seats)} seats · ${esc(c.gear)} · ${esc(c.fuel)}${c.driverOpt?' · driver option':''}</small><span class="err" data-msg></span></div>
+  ${ALL.filter(c=>!c.deleted).map(c=>`<div class="crow" data-car="${esc(c.id)}"><div class="th"><img src="${esc(c.photos[0])}" alt=""></div><div><b>${esc(c.name)}</b><small>${esc(c.cls)} · ${esc(c.seats)} seats · ${esc(c.gear)} · ${esc(c.fuel)}· ${esc(DRV[c.drive])}</small><span class="err" data-msg></span></div>
   <div class="acts"><input type="number" min="1" step="1" value="${c.rate}" aria-label="Price per day for ${esc(c.name)}" data-price><button class="btn" style="min-height:40px;padding:6px 14px" data-saveprice>Save</button><button class="btn alt" style="min-height:40px;padding:6px 14px" data-editcar>Edit</button><button class="btn danger" style="min-height:40px;padding:6px 14px" data-delcar>Delete</button></div></div>`).join('')}`;
 }
-function readCf(){const f=ADM.edit;if(!f||!$('cfN'))return;f.name=$('cfN').value;f.cls=$('cfC').value;f.fuel=$('cfF').value;f.gear=$('cfG').value;f.seats=$('cfS').value;f.rate=$('cfP').value;f.driverOpt=$('cfD').checked}
+function readCf(){const f=ADM.edit;if(!f||!$('cfN'))return;f.name=$('cfN').value;f.cls=$('cfC').value;f.fuel=$('cfF').value;f.gear=$('cfG').value;f.seats=$('cfS').value;f.rate=$('cfP').value;const r=document.querySelector('input[name=cfD]:checked');f.drive=r?r.value:'self'}
 function shrinkCar(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('read'))};im.onload=()=>{URL.revokeObjectURL(url);
   const W=800,H=500,r=Math.min(W*.94/im.width,H*.94/im.height),w=Math.round(im.width*r),h=Math.round(im.height*r),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,(W-w)/2,(H-h)/2,w,h);
   let q=.82,u=c.toDataURL('image/jpeg',q);while(u.length>55000&&q>.3){q-=.08;u=c.toDataURL('image/jpeg',q)}
@@ -510,7 +511,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='cfI'||!
 $('admIn').addEventListener('click',async e=>{
   const tb=e.target.closest('[data-tab]');if(tb){ADM.tab=tb.dataset.tab;ADM.edit=null;renderAdmin();return}
   if(!$('carsPane'))return;
-  if(e.target.closest('[data-addcar]')){ADM.edit={id:'',name:'',cls:'SUV',fuel:'Petrol',gear:'Automatic',seats:5,rate:'',driverOpt:false,imgs:[]};renderCars();return}
+  if(e.target.closest('[data-addcar]')){ADM.edit={id:'',name:'',cls:'SUV',fuel:'Petrol',gear:'Automatic',seats:5,rate:'',drive:'self',imgs:[]};renderCars();return}
   if(e.target.closest('[data-cancel]')){ADM.edit=null;renderCars();return}
   const rm=e.target.closest('[data-rmimg]');if(rm){readCf();ADM.edit.imgs.splice(+rm.dataset.rmimg,1);ADM.edit.changed=1;renderCars();return}
   const row=e.target.closest('[data-car]');if(!row)return;const c=ALL.find(x=>x.id===row.dataset.car);if(!c)return;const msg=m=>{const x=row.querySelector('[data-msg]');if(x)x.textContent=m};
@@ -518,7 +519,7 @@ $('admIn').addEventListener('click',async e=>{
   try{
   if(e.target.closest('[data-saveprice]')){const v=Math.round(+row.querySelector('[data-price]').value);if(!(v>0)){msg('Enter a price above 0.');return}
     await saveFleetDoc(c.id,carDoc(c,{rate:v}));msg('');const b=e.target.closest('button');b.textContent='Saved';setTimeout(()=>{b.textContent='Save'},1500);return}
-  if(e.target.closest('[data-editcar]')){const o=FL[c.id]||{};ADM.edit={id:c.id,builtin:!!c.builtin,keepOld:1,name:c.name,cls:c.cls,fuel:c.fuel,gear:c.gear,seats:c.seats,rate:c.rate,driverOpt:!!c.driverOpt,imgs:Array.isArray(o.imgs)?[...o.imgs]:(c.custom?[...c.photos]:[]),changed:0};
+  if(e.target.closest('[data-editcar]')){const o=FL[c.id]||{};ADM.edit={id:c.id,builtin:!!c.builtin,keepOld:1,name:c.name,cls:c.cls,fuel:c.fuel,gear:c.gear,seats:c.seats,rate:c.rate,drive:c.drive,imgs:Array.isArray(o.imgs)?[...o.imgs]:(c.custom?[...c.photos]:[]),changed:0};
     if(c.builtin&&!ADM.edit.imgs.length)ADM.edit.imgs=[];renderCars();return}
   const d=e.target.closest('[data-delcar]');if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Tap again to delete';return}await saveFleetDoc(c.id,carDoc(c,{deleted:1,hidden:true}));return}
   }catch(x){fail()}
@@ -529,7 +530,7 @@ $('admIn').addEventListener('submit',async e=>{if(e.target.id!=='cf')return;e.pr
   if(!f.id&&!f.imgs.length)return er.textContent='Add at least one photo.';
   if(f.imgs.join('').length>235000)return er.textContent='The photos are too big together. Remove one.';
   const id=f.id||'c'+Date.now().toString(36);
-  const doc={id,name,cls:f.cls,seats,gear:f.gear,fuel:f.fuel,rate,driverOpt:f.driverOpt?1:0,hidden:false,deleted:0,custom:f.builtin?0:1,ts:f.id?(cr(id)&&cr(id).ts)||0:Date.now()};
+  const doc={id,name,cls:f.cls,seats,gear:f.gear,fuel:f.fuel,rate,drive:DRV[f.drive]?f.drive:'self',hidden:false,deleted:0,custom:f.builtin?0:1,ts:f.id?(cr(id)&&cr(id).ts)||0:Date.now()};
   if(f.imgs.length)doc.imgs=f.imgs;
   er.textContent='Saving…';
   try{await saveFleetDoc(id,doc);ADM.edit=null;renderCars()}catch(x){er.textContent=mode==='db'&&!isOwner?'Sign in to claude.ai as the owner to save changes.':'Could not save. The photos may be too big. Try fewer photos.'}});

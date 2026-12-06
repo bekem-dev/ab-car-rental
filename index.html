@@ -166,7 +166,7 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#top"><b>AB</b>Car Rental</a>
-  <div class="links"><button type="button" class="lnk" id="navBook">Admin</button><a href="#contact">Contact</a></div>
+  <div class="links"><a href="#contact">Contact</a></div>
 </div></nav>
 
 <header class="hero" id="top">
@@ -190,7 +190,7 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
 </main>
 
 <footer class="band" id="contact"><div class="wrap cols">
-  <div><a class="logo" href="#top"><b>AB</b>Car Rental</a><p style="margin-top:14px">Self-drive car hire in Addis Ababa.</p></div>
+  <div><a class="logo" href="#top"><b>AB</b>Car Rental</a><p style="margin-top:14px">Self-drive car hire in Addis Ababa.</p><button type="button" class="lnk" id="navBook">Admin</button></div>
   <div><h3>Visit us</h3><p>Bole Road, near Edna Mall</p><p>Addis Ababa, Ethiopia</p><p>Open daily, 7:00 to 21:00</p></div>
   <div><h3>Talk to us</h3><p>Phone: <a class="tel phone" href="#contact"></a></p><p>Pay by CBE bank transfer</p></div>
   <div><h3>Note</h3><p>Phone number, address and bank account are sample content to replace with your own.</p></div>
@@ -371,9 +371,9 @@ $('cars').addEventListener('click',e=>{const b=e.target.closest('[data-book]');i
 $('cars').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||RM)return;const c=e.target.closest('.car');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--ry',(x-.5)*8+'deg');c.style.setProperty('--rx',(.5-y)*6+'deg');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')});
 $('cars').addEventListener('pointerout',e=>{const c=e.target.closest('.car');if(c&&!c.contains(e.relatedTarget)){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}});
 /* admin dashboard: password screen, then every order one at a time */
-const ADMIN_HASH='a098a6309324cb2b74022fc959189684064d9979d837527cee725900182de31f';
+const ADMIN_SALT='bc07b694822ca4b7e3d23e052836647e',ADMIN_HASH='acdc0262b78c21a89abf13e683dd0c6fae5c65a386c68f2ff8d73990cbbc9f1f';
 const ADM={on:false,sel:null,fails:0,lock:0,cache:{}};
-async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function pbk(pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const salt=Uint8Array.from(ADMIN_SALT.match(/../g).map(h=>parseInt(h,16)));const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function openAdmin(){ADM.on=false;ADM.sel=null;ADM.cache={};renderAdmin();$('admDlg').showModal();setTimeout(()=>$('admPw')&&$('admPw').focus(),50)}
 $('navBook').addEventListener('click',openAdmin);
 $('admX').addEventListener('click',()=>$('admDlg').close());
@@ -385,7 +385,8 @@ function renderAdmin(){
 }
 $('admIn').addEventListener('submit',async e=>{if(e.target.id!=='admForm')return;e.preventDefault();
   const now=Date.now(),er=$('admErr');if(now<ADM.lock){er.textContent='Too many tries. Wait 30 seconds.';return}
-  let ok=false;try{ok=(await sha('ab-car-rental|'+$('admPw').value))===ADMIN_HASH}catch(x){}
+  er.textContent='Checking…';
+  let ok=false;try{ok=(await pbk($('admPw').value))===ADMIN_HASH}catch(x){}
   if(ok){ADM.on=true;ADM.fails=0;renderAdmin()}else{ADM.fails++;if(ADM.fails>=5){ADM.lock=now+30000;ADM.fails=0}er.textContent='Wrong password.'}});
 const fmtDT=t=>{const d=new Date(t);return isNaN(d)?'—':d.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
 function renderAdminList(){

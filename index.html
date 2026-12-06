@@ -319,9 +319,11 @@ function renderFleet(anim){
 let B=null;
 function quote(){const c=cr(B.carId),days=B.span==='day'?1:Math.min(7,Math.max(1,diff(B.start,B.end)));return {c,days,total:c.rate*days}}
 function nextFree(id,from){for(let i=0;i<180;i++){const d=addD(from,i);if(!clash(id,d,d).length)return d}return from}
-function openBook(id){const st=clash(id,S.start,S.start).length?nextFree(id,S.start):S.start;B={span:'day',moved:st!==S.start?S.start:'',carId:id,start:st,end:st,driver:'self',occ:'',occText:'',name:'',phone:'',flight:'',notes:'',docs:{}};drawDlg();if(!$('dlg').open)$('dlg').showModal()}
-const DOCS={idf:'ID card (Fayda), front',idb:'ID card (Fayda), back',licf:'Driving licence, front',licb:'Driving licence, back',rcpt:'Bank transfer receipt'};
-const slotInner=k=>{const have=B.docs[k];return `<span class="slabel">${DOCS[k]}</span><label class="up"><input type="file" accept="image/*" data-k="${k}"><span>${have?'Replace photo':'Choose or take a photo'}</span></label>${have?`<img src="${have}" alt="Preview: ${DOCS[k]}">`:''}<span class="err" id="se-${k}"></span>`};
+function openBook(id){const st=clash(id,S.start,S.start).length?nextFree(id,S.start):S.start;B={idType:'',span:'day',moved:st!==S.start?S.start:'',carId:id,start:st,end:st,driver:'self',occ:'',occText:'',name:'',phone:'',flight:'',notes:'',docs:{}};drawDlg();if(!$('dlg').open)$('dlg').showModal()}
+const DOCS={idf:'ID card, front',idb:'ID card, back',licf:'Driving licence, front',licb:'Driving licence, back',rcpt:'Bank transfer receipt'};
+const IDT={national:'National ID',fayda:'Fayda ID',kebele:'Kebele ID'};
+const lab=(k,t)=>(k==='idf'||k==='idb')&&IDT[t]?`${IDT[t]}, ${k==='idf'?'front':'back'}`:DOCS[k];
+const slotInner=k=>{const have=B.docs[k];return `<span class="slabel">${lab(k,B.idType)}</span><label class="up"><input type="file" accept="image/*" data-k="${k}"><span>${have?'Replace photo':'Choose or take a photo'}</span></label>${have?`<img src="${have}" alt="Preview: ${lab(k,B.idType)}">`:''}<span class="err" id="se-${k}"></span>`};
 const slot=k=>`<div class="slot" id="slot-${k}">${slotInner(k)}</div>`;
 function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('read'))};im.onload=()=>{URL.revokeObjectURL(url);let max=1400,q=.78;for(let t=0;t<10;t++){const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*r));c.height=Math.max(1,Math.round(im.height*r));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<200000){res(d);return}q=Math.max(.45,q-.06);max=Math.round(max*.85)}rej(new Error('big'))};im.src=url})}
 function drawDlg(){
@@ -333,13 +335,13 @@ function drawDlg(){
   :`<div class="two"><label class="f">Pick-up date<input type="date" id="bS" min="${TODAY}" value="${B.start}" required></label><label class="f">Return date<input type="date" id="bE" min="${addD(B.start,1)}" max="${addD(B.start,7)}" value="${B.end}" required></label></div><p class="note" style="margin:0">The longest rental is 1 week (7 days).</p>`}
   ${B.moved?`<p class="av-no">This car is unavailable on ${nice(B.moved)}. We picked its next free day. You can change the dates.</p>`:''}<p class="${busy?'av-no':'av-ok'}">${busy?'Unavailable on these dates. Pick other dates.':'Available on these dates.'}</p></section>
   <section><h3>${c.driverOpt?'Driver or self-drive?':'Self-drive'}</h3>${c.driverOpt?`<div class="opts">
-   <label class="opt"><input type="radio" name="drv" value="self" ${B.driver==='self'?'checked':''}><b>Self-drive</b><span>You drive. Bring your licence.</span></label>
+   <label class="opt"><input type="radio" name="drv" value="self" ${B.driver==='self'?'checked':''}><b>Self-drive</b><span>You drive. Bring your driving licence on pick-up.</span></label>
    <label class="opt"><input type="radio" name="drv" value="with" ${B.driver==='with'?'checked':''}><b>With driver</b><span>A driver comes with the car, same daily price.</span></label></div>`:`<p class="note" style="margin:0">This car is rented self-drive. Bring a valid driving licence.</p>`}
 </section>
   <section><h3>What is the occasion?</h3><div class="chips">${DLG_OCC.map(id=>`<button type="button" class="chip" data-occ="${id}" aria-pressed="${id===B.occ}">${occName(id)}</button>`).join('')}</div>
    ${B.occ==='other'?`<label class="f">Write your occasion<input id="bX" value="${esc(B.occText)}" maxlength="60" placeholder="e.g. Graduation, business trip" required></label>`:''}
  </section>
-  <section><h3>Your documents</h3><div class="two">${slot('idf')}${slot('idb')}</div>${B.driver==='self'?`<div class="two">${slot('licf')}${slot('licb')}</div>`:''}<p class="note" style="margin:0">Photos are saved privately. Only AB Car Rental can see them.</p></section>
+  <section><h3>Your ID</h3><div class="chips">${Object.keys(IDT).map(k=>`<button type="button" class="chip" data-idt="${k}" aria-pressed="${B.idType===k}">${IDT[k]}</button>`).join('')}</div>${B.idType?`<div class="two">${slot('idf')}${slot('idb')}</div>`:'<p class="note" style="margin:0">Choose which ID you will upload, then add a photo of the front and the back.</p>'}<p class="note" style="margin:0">Photos are saved privately. Only AB Car Rental can see them.</p></section>
   <section><h3>Your details</h3><div class="two"><label class="f">Full name<input id="bN" value="${esc(B.name)}" autocomplete="name" required></label><label class="f">Phone<input id="bT" type="tel" value="${esc(B.phone)}" placeholder="+251 9…" autocomplete="tel" required></label></div>
    <label class="f">Notes for us (optional)<textarea id="bO" placeholder="Pick-up time, number of people">${esc(B.notes)}</textarea></label></section>
   <section><h3>Pay by bank transfer</h3><div class="bank"><div><span>Bank</span><b>Commercial Bank of Ethiopia (CBE)</b></div><div><span>Account name</span><b>${esc(CBE.name)}</b></div><div><span>Account number</span><span><b>${esc(CBE.number)}</b> <button type="button" class="link" data-copy>Copy</button></span></div></div>
@@ -362,6 +364,7 @@ $('dlgIn').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
   if(t.id==='dX'||t.dataset.close!==undefined){$('dlg').close();return}
   if(t.dataset.copy!==undefined){navigator.clipboard?.writeText(CBE.number.replace(/\s/g,'')).then(()=>t.textContent='Copied',()=>{}).catch(()=>{});return}
   if(t.dataset.occ){keep();B.occ=t.dataset.occ;drawDlg()}
+  if(t.dataset.idt){keep();B.idType=t.dataset.idt;drawDlg();return}
   if(t.dataset.span){keep();B.span=t.dataset.span;B.moved='';B.end=B.span==='day'?B.start:addD(B.start,1);drawDlg()}});
 $('dlgIn').addEventListener('submit',async e=>{e.preventDefault();keep();
   const err=m=>{$('bErr').textContent=m},end=B.span==='day'?B.start:B.end;
@@ -372,11 +375,12 @@ $('dlgIn').addEventListener('submit',async e=>{e.preventDefault();keep();
   if(!B.name.trim()||B.phone.replace(/\D/g,'').length<9)return err('Add your name and a phone number we can call.');
   if(!B.occ)return err('Choose the occasion.');
   if(B.occ==='other'&&!B.occText.trim())return err('Write your occasion.');
-  for(const k of ['idf','idb',...(B.driver==='self'?['licf','licb']:[]),'rcpt'])if(!B.docs[k])return err(k==='rcpt'?'Add your bank transfer receipt after you pay.':'Add a photo: '+DOCS[k]+'.');
+  if(!B.idType)return err('Choose your ID type: National ID, Fayda ID or Kebele ID.');
+  for(const k of ['idf','idb','rcpt'])if(!B.docs[k])return err(k==='rcpt'?'Add your bank transfer receipt after you pay.':'Add a photo: '+lab(k,B.idType)+'.');
   if(clash(B.carId,B.start,end).length)return err('Sorry, this car was just booked for those dates. Pick other dates or another car.');
   const q=quote(),ref='AB-'+Math.random().toString(36).slice(2,6).toUpperCase(),np=B.name.trim().split(/\s+/);
   const rec={ref,carId:B.carId,start:B.start,end,span:B.span==='day'?'day':'multi',driver:B.driver,occ:B.occ,occText:B.occ==='other'?B.occText.trim().slice(0,60):'',total:Math.round(q.total),first:np[0]+(np[1]?' '+np[1][0]+'.':''),uid:uid||'',created:new Date().toISOString()};
-  const contact={ref,name:B.name.trim(),phone:B.phone.trim(),notes:B.notes.trim()};
+  const contact={ref,idType:B.idType,name:B.name.trim(),phone:B.phone.trim(),notes:B.notes.trim()};
   $('bGo').disabled=true;$('bGo').textContent='Booking…';
   try{
     if(mode==='db'){if(!uid)throw {code:'nouid'};await db.doc(`contacts/${uid}/b/${ref}`).set(contact);for(const [k,v] of Object.entries(B.docs))await db.doc(`contacts/${uid}/d/${ref}_${k}`).set({ref,kind:k,img:v});await db.doc('bookings/'+ref).set(rec)}
@@ -437,12 +441,12 @@ function renderDetail(){
   const row=(k,v)=>`<dt>${k}</dt><dd>${esc(v||'—')}</dd>`;
   D.innerHTML=`<div><h2 style="margin-bottom:8px">${esc(b.ref)}</h2><i class="tag ${b.verified?'v':'p'}">${b.verified?'Payment verified':'Payment pending'}</i></div>
   <dl class="kv">${row('Placed',fmtDT(b.created))}${row('Car',c?c.name:b.carId)}${b.start===b.end?row('Date',nice(b.start))+row('Duration','1 day (12 hours, 2:00 AM to 2:00 PM)'):row('Pick-up',nice(b.start))+row('Return',nice(b.end))+row('Days',String(days))}${row('Driver',b.driver==='with'?'With driver':'Self-drive')}${row('Occasion',b.occ==='other'&&b.occText?b.occText:occName(b.occ))}${row('Total',ETB(+b.total||0))}
-  ${row('Customer name',ct&&ct.name)}${row('Phone',ct&&ct.phone)}${ct&&ct.flight?row('Flight',ct.flight):''}${row('Notes',ct&&ct.notes)}</dl>
+  ${row('ID type',ct&&IDT[ct.idType])}${row('Customer name',ct&&ct.name)}${row('Phone',ct&&ct.phone)}${ct&&ct.flight?row('Flight',ct.flight):''}${row('Notes',ct&&ct.notes)}</dl>
   ${!ch?'<p class="note">Loading customer details…</p>':!ct?'<p class="note">No customer details are stored for this order.</p>':''}
   <div><h3 style="margin-bottom:10px">Documents</h3><div class="docs" id="odocs"></div></div>
   <div class="act"><button class="btn" data-verify="${esc(b.ref)}">${b.verified?'Mark payment pending':'Mark payment verified'}</button><button class="btn danger" data-del="${esc(b.ref)}">Delete order</button></div>`;
   const box=$('odocs');
-  if(ch){for(const k of Object.keys(DOCS)){if(!ch.docs[k])continue;const f=document.createElement('figure'),cap=document.createElement('figcaption'),im=document.createElement('img');cap.textContent=DOCS[k];im.src=ch.docs[k];im.alt=DOCS[k];f.append(cap,im);box.append(f)}
+  if(ch){for(const k of Object.keys(DOCS)){if(!ch.docs[k])continue;const f=document.createElement('figure'),cap=document.createElement('figcaption'),im=document.createElement('img');cap.textContent=lab(k,ch.contact&&ch.contact.idType);im.src=ch.docs[k];im.alt=cap.textContent;f.append(cap,im);box.append(f)}
     if(!box.children.length)box.textContent=ch.err?'Could not load the documents.':'No documents stored for this order.'}
   else{box.textContent='Loading…';loadOrder(b)}
 }

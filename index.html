@@ -37,6 +37,7 @@ nav .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .logo b{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--bg);border:2px solid var(--cy);color:var(--cy);font-weight:400;box-shadow:0 0 14px rgb(0 240 255/.55),inset 0 0 10px rgb(0 240 255/.25)}
 nav .links{display:flex;gap:20px;margin-left:auto;flex-wrap:wrap}
 nav .links a{text-decoration:none;color:var(--mut)}nav .links a:hover{color:var(--cy)}
+.tel{color:var(--cy);text-decoration:none;white-space:nowrap}
 .hero{position:relative;overflow:hidden;padding:clamp(28px,5vw,64px) max(5vw,16px) 90px;background:radial-gradient(70% 60% at 85% 20%,rgb(91 54 166/.55),transparent 70%),radial-gradient(50% 50% at 10% 90%,rgb(0 240 255/.14),transparent 70%),var(--bg)}
 .hero::before{content:"";position:absolute;inset:auto -10% -2px -10%;height:46%;background:linear-gradient(rgb(0 240 255/.28) 1px,transparent 1px) 0 0/100% 38px,linear-gradient(90deg,rgb(0 240 255/.28) 1px,transparent 1px) 0 0/60px 100%;transform:perspective(420px) rotateX(62deg);transform-origin:bottom;mask:linear-gradient(transparent,#000 70%);animation:grid 3s linear infinite}
 .hero::after{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,70%) var(--my,30%),rgb(0 240 255/.13),transparent 70%);pointer-events:none}
@@ -163,6 +164,7 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
 .rows div span:last-child{white-space:nowrap;flex:none}
 .tot{border-top:1px solid rgb(255 255 255/.3);padding-top:10px;font:400 22px Audiowide,sans-serif}
 .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgb(10 14 39/.85);color:#fff;font-size:22px;cursor:pointer;z-index:5}
+.bank{display:grid;gap:8px;border:1px solid var(--cy);border-radius:14px;padding:14px;background:#0b1038}.bank div{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.bank span{color:var(--mut);font-size:14px}.bank b{font-weight:400;color:var(--cy);font-size:18px}
 .err{color:var(--no);font-size:14px;min-height:1em;margin:0}
 .done{padding:36px 28px;text-align:center;display:grid;gap:14px;justify-items:center}
 .done .stage{width:min(380px,90%);border-radius:18px;aspect-ratio:16/10}
@@ -174,6 +176,7 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
 @keyframes up{from{opacity:0;transform:translateY(30px) scale(.97)}}
 @keyframes pulse{50%{opacity:.35}}
 @media(max-width:960px){.hgrid{grid-template-columns:1fr}.slip{grid-template-columns:repeat(2,minmax(0,1fr))}.slip .btn{grid-column:1/-1}.dlg,.split,.panel{grid-template-columns:1fr}.sum{position:static;order:-1}}
+@media(max-width:520px){nav .tel{display:none}}
 @media(max-width:700px){nav .links{display:none}.thumbs{grid-template-columns:repeat(5,minmax(0,1fr))}.hero{padding-bottom:50px}.live b{font-size:24px}.live div{padding:10px 12px}}
 @media(max-width:600px){.slip,.two,.opts{grid-template-columns:1fr}.tools input[type=search]{width:100%}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
@@ -183,6 +186,7 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
 <nav><div class="wrap">
   <a class="logo" href="#top"><b>AB</b>Car Rental</a>
   <div class="links"><a href="#fleet">Fleet</a><a href="#occasions">Occasions</a><a href="#how">How it works</a><a href="#desk">Bookings</a><a href="#contact">Contact</a></div>
+  <a class="tel phone" href="#contact"></a>
   <a class="btn" href="#fleet">Book a car</a>
 </div></nav>
 
@@ -191,7 +195,7 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
   <div class="hgrid">
     <div>
       <h1 class="glow">AB Car Rental</h1>
-      <p class="lead">Electric and petrol cars in Addis Ababa, with a professional driver or self-drive. Weddings, airport runs, day trips and events.</p>
+      <p class="lead">Self-drive electric and petrol cars in Addis Ababa at one simple price per day. Weddings, airport runs, day trips and events.</p>
       <div class="ctas"><a class="btn" href="#fleet">Choose your car</a><a class="btn alt" href="#occasions">Pick an occasion</a></div>
       <div class="live"><div><b id="cFree">9</b><span>cars free today</span></div><div><b id="cAll">9</b><span>cars in the fleet</span></div><div><b id="cEv">5</b><span>electric cars</span></div></div>
     </div>
@@ -207,7 +211,7 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
 <div class="slipw"><form class="slip" id="slip">
   <label class="f">Pick-up date<input type="date" id="qStart" required></label>
   <label class="f">Return date<input type="date" id="qEnd" required></label>
-  <div class="f">Driver<div class="seg" id="qDriver"><button type="button" data-v="with" aria-pressed="true">With driver</button><button type="button" data-v="self" aria-pressed="false">Self-drive</button></div></div>
+  <div class="f">Driver<div class="seg" id="qDriver"><button type="button" data-v="self" aria-pressed="true">Self-drive</button><button type="button" data-v="with" aria-pressed="false">With driver</button></div></div>
   <label class="f">Occasion<select id="qOcc"></select></label>
   <button class="btn" type="submit">See available cars</button>
 </form></div>
@@ -233,15 +237,13 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
 <section class="band" id="how"><div class="wrap split">
   <div><h2 style="margin-bottom:24px">Book in two minutes</h2><div class="how">
     <div><h3>Pick dates and a car</h3><p>Every car shows live availability for the next two weeks, so you never request one that is already out.</p></div>
-    <div><h3>Driver or self-drive</h3><p>Our drivers know every road in Addis and beyond. Prefer to drive yourself? Bring a licence and a refundable deposit.</p></div>
-    <div><h3>Tell us the occasion</h3><p>Weddings get ribbons and flowers, airport transfers get flight tracking, trips out of town get a driver allowance.</p></div></div></div>
+    <div><h3>Self-drive, or a driver in the ID.4</h3><p>All our cars are self-drive. The Volkswagen ID.4 can also come with a driver at the same daily price.</p></div>
+    <div><h3>Pay by bank transfer</h3><p>Choose your occasion, then pay the daily total by transfer to our Commercial Bank of Ethiopia account.</p></div></div></div>
   <div><h3 style="font-size:34px;color:var(--cy)">Rental terms</h3><ul class="pol">
-    <li>Prices are per day in Ethiopian birr. 15% VAT is added at checkout.</li>
-    <li>Driver service is 1,500 ETB a day for up to 10 hours in the city.</li>
-    <li>Trips outside Addis add an 800 ETB daily driver allowance.</li>
-    <li>Self-drive needs a licence held for 2+ years and a 15,000 ETB refundable deposit.</li>
-    <li>Cars leave with a full tank or full charge and return the same way.</li>
-    <li>Free cancellation up to 24 hours before pick-up.</li></ul></div>
+    <li>One price per day in Ethiopian birr. No other charges are added.</li>
+    <li>Pay by bank transfer to our CBE account.</li>
+    <li>Self-drive needs a valid driving licence.</li>
+    <li>Questions? Call <span class="phone"></span>.</li></ul></div>
 </div></section>
 
 <section class="band occ" id="desk"><div class="wrap">
@@ -253,8 +255,8 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
 <footer class="band" id="contact"><div class="wrap cols">
   <div><a class="logo" href="#top"><b>AB</b>Car Rental</a><p style="margin-top:14px">Car hire with or without a driver in Addis Ababa.</p></div>
   <div><h3>Visit us</h3><p>Bole Road, near Edna Mall</p><p>Addis Ababa, Ethiopia</p><p>Open daily, 7:00 to 21:00</p></div>
-  <div><h3>Talk to us</h3><p>Phone: +251 911 000 000</p><p>Email: hello@abcarrental.example</p><p>Airport desk: Bole International</p></div>
-  <div><h3>Note</h3><p>Prices, address and contact details are sample content to replace with your own.</p></div>
+  <div><h3>Talk to us</h3><p>Phone: <a class="tel phone" href="#contact"></a></p><p>Pay by CBE bank transfer</p></div>
+  <div><h3>Note</h3><p>Phone number, address and bank account are sample content to replace with your own.</p></div>
 </div></footer>
 <dialog id="dlg" aria-label="Book a car"><div id="dlgIn"></div></dialog>
 
@@ -277,25 +279,23 @@ const CARS=[
  {id:'dzire',name:'Suzuki Dzire',cls:'Economy',n:2,seats:5,gear:'Manual',fuel:'Petrol',rate:3500},
  {id:'avante',name:'Hyundai Avante',cls:'Sedan',n:1,seats:5,gear:'Automatic',fuel:'Petrol',rate:5000},
  {id:'creta',name:'Hyundai Creta',cls:'SUV',n:2,seats:5,gear:'Automatic',fuel:'Petrol',rate:5500},
- {id:'id4',name:'Volkswagen ID.4',cls:'SUV',ev:1,n:3,seats:5,gear:'Automatic',fuel:'Electric',rate:7000},
+ {id:'id4',name:'Volkswagen ID.4',cls:'SUV',ev:1,driverOpt:1,n:3,seats:5,gear:'Automatic',fuel:'Electric',rate:7000},
  {id:'song',name:'BYD Song Plus',cls:'SUV',ev:1,n:1,seats:5,gear:'Automatic',fuel:'Electric',rate:7500},
  {id:'bz4',name:'Toyota bZ4X',cls:'SUV',ev:1,n:3,seats:5,gear:'Automatic, AWD',fuel:'Electric',rate:8000},
  {id:'id6',name:'Volkswagen ID.6',cls:'SUV',ev:1,n:2,seats:7,gear:'Automatic',fuel:'Electric',rate:9500},
- {id:'v8',name:'Toyota Land Cruiser V8',cls:'SUV',n:5,seats:7,gear:'Automatic, 4x4',fuel:'Diesel',rate:16000,driverOnly:true}
+ {id:'v8',name:'Toyota Land Cruiser V8',cls:'SUV',n:5,seats:7,gear:'Automatic, 4x4',fuel:'Diesel',rate:16000}
 ];
 const HERO=['v8','id6','song','creta','bz4','id4','yuan','avante','dzire'];
 const OCC=[
- {id:'wedding',name:'Wedding',txt:'Arrive like the couple you are. Decorated cars and a suited driver for the big day.',perks:['Ribbon and flower decoration','Suited, professional driver','Book several cars for the convoy'],cars:['v8','id6','id4','avante'],icon:'M20 6c-4 0-7 3-7 7 0 6 7 10 7 10s7-4 7-10c0-4-3-7-7-7z M8 30h24 M12 34h16'},
- {id:'day',name:'Day trip',txt:'Entoto, the Debre Zeit lakes or Wenchi, out in the morning and back the same night.',perks:['A driver who knows the routes','Room for friends and snacks','Water and cooler box available'],cars:['creta','song','bz4','yuan'],icon:'M4 30l10-14 8 10 6-6 8 10z M28 10a4 4 0 1 0 0.1 0'},
- {id:'airport',name:'Airport transfer',txt:'Meet and greet at Bole, with your flight number on file and one fixed price.',perks:['Flight number noted at booking','Driver waits at arrivals','Fixed one-way price'],cars:['avante','dzire','id4'],icon:'M4 22l32-10-2 6-12 4-4 10-4 0 2-8-10 2z'},
- {id:'event',name:'Corporate event',txt:'Guests, delegations and conferences. Cars that arrive together and on time.',perks:['Matching cars for your guests','Professional drivers','Pick-up from hotels and offices'],cars:['v8','id6','bz4'],icon:'M6 14h28v18H6z M14 14V8h12v6'},
- {id:'outoftown',name:'Out of town',txt:'Multi-day trips to Bahir Dar, Hawassa or Lalibela. Take the 4x4 for the long road.',perks:['4x4 available for rough roads','Driver allowance included in the quote','Petrol and diesel cars for long distances'],cars:['v8','creta','avante','dzire'],icon:'M4 32h32 M8 32l8-18 6 10 4-6 8 14'},
- {id:'family',name:'Family and holidays',txt:'Timket, Meskel, Genna and relatives arriving from abroad. Seven seats when you need them.',perks:['7-seat cars for the whole family','Child seats on request','Pick-up from your home'],cars:['id6','v8','creta'],icon:'M12 14a4 4 0 1 0 .1 0 M28 14a4 4 0 1 0 .1 0 M4 34c0-7 4-12 8-12s8 5 8 12 M20 34c0-7 4-12 8-12s8 5 8 12'},
+ {id:'wedding',name:'Wedding',txt:'Arrive in style on the big day. Pick a clean, modern car for the couple or the family.',perks:['Clean, modern cars','Book several cars for the convoy','Pay by CBE bank transfer'],cars:['v8','id6','id4','avante'],icon:'M20 6c-4 0-7 3-7 7 0 6 7 10 7 10s7-4 7-10c0-4-3-7-7-7z M8 30h24 M12 34h16'},
+ {id:'day',name:'Day trip',txt:'Entoto, the Debre Zeit lakes or Wenchi, out in the morning and back the same night.',perks:['Pick the car that fits your group','Electric and petrol options','One simple price per day'],cars:['creta','song','bz4','yuan'],icon:'M4 30l10-14 8 10 6-6 8 10z M28 10a4 4 0 1 0 0.1 0'},
+ {id:'airport',name:'Airport transfer',txt:'Collect a car around your flight, with your flight number on file.',perks:['Flight number noted at booking','One-day rentals','One simple price per day'],cars:['avante','dzire','id4'],icon:'M4 22l32-10-2 6-12 4-4 10-4 0 2-8-10 2z'},
+ {id:'event',name:'Corporate event',txt:'Guests, delegations and conferences. Several cars at one clear daily price.',perks:['Book several cars at once','Spacious SUVs and sedans','One simple price per day'],cars:['v8','id6','bz4'],icon:'M6 14h28v18H6z M14 14V8h12v6'},
+ {id:'outoftown',name:'Out of town',txt:'Multi-day trips to Bahir Dar, Hawassa or Lalibela. Take the 4x4 for the long road.',perks:['4x4 Land Cruiser for rough roads','Petrol and diesel cars for long distances','Priced per day, for any number of days'],cars:['v8','creta','avante','dzire'],icon:'M4 32h32 M8 32l8-18 6 10 4-6 8 14'},
+ {id:'family',name:'Family and holidays',txt:'Timket, Meskel, Genna and relatives arriving from abroad. Seven seats when you need them.',perks:['7-seat cars for the whole family','Spacious SUVs','One simple price per day'],cars:['id6','v8','creta'],icon:'M12 14a4 4 0 1 0 .1 0 M28 14a4 4 0 1 0 .1 0 M4 34c0-7 4-12 8-12s8 5 8 12 M20 34c0-7 4-12 8-12s8 5 8 12'},
  {id:'errand',name:'City errands',txt:'Meetings, shopping and appointments across the city without parking stress.',perks:['Low daily rates','Easy to park compact cars','Electric options for city driving'],cars:['yuan','dzire','avante','song'],icon:'M8 10h24l-3 20H11z M15 10a5 5 0 0 1 10 0'}
 ];
-const PICKUP=[['bole','Bole Airport desk',0],['office','Bole Road office',0],['deliver','Delivered to my home or hotel',500]];
-const EXTRAS=[['deco','Ribbon and flower decoration',4000,'flat','wedding'],['child','Child seat',300,'day'],['wifi','Wi-Fi hotspot',250,'day'],['cool','Water and cooler box',200,'day']];
-const DRIVER=1500,PERDIEM=800,DEPOSIT=15000,VAT=.15;
+const PHONE='+251 911 000 000',CBE={name:'AB Car Rental',number:'1000 0000 0000 0'};
 const cr=id=>CARS.find(c=>c.id===id);
 const occName=id=>(OCC.find(o=>o.id===id)||{name:id}).name;
 const imgs=(c,lazy)=>Array.from({length:c.n},(_,i)=>`<img src="img/${c.id}-${i+1}.webp" alt="${c.name}" class="${i?'':'on'}" ${i&&lazy?'loading="lazy"':''} decoding="async">`).join('');
@@ -335,7 +335,7 @@ $('hStage').addEventListener('click',e=>{const b=e.target.closest('[data-hb]');i
 $('top').addEventListener('pointermove',e=>{const r=$('top').getBoundingClientRect();$('top').style.setProperty('--mx',e.clientX-r.left+'px');$('top').style.setProperty('--my',e.clientY-r.top+'px')});
 
 /* state */
-const S={start:TODAY,end:addD(TODAY,2),driver:'with',occ:'wedding',type:'All',text:'',sort:'pa',free:false,bookings:[]};
+const S={start:TODAY,end:addD(TODAY,2),driver:'self',occ:'wedding',type:'All',text:'',sort:'pa',free:false,bookings:[]};
 let db=null,uid=null,mode='local',isOwner=false;
 const local={get(){try{return JSON.parse(localStorage.getItem('abBookings')||'[]')}catch(e){return []}},set(v){try{localStorage.setItem('abBookings',JSON.stringify(v))}catch(e){}}};
 $('qOcc').innerHTML=OCC.map(o=>`<option value="${o.id}">${o.name}</option>`).join('');
@@ -351,7 +351,7 @@ function renderFleet(anim){
   const s=S.start,e=S.end;
   $('rangeNote').textContent=`Availability for ${nice(s)} to ${nice(e)} · ${S.driver==='with'?'with driver':'self-drive'} · ${occName(S.occ)}`;
   let list=CARS.filter(c=>(S.type==='All'||(S.type==='Electric'?c.ev:c.cls===S.type))&&(!S.text||c.name.toLowerCase().includes(S.text.toLowerCase())));
-  if(S.driver==='self')list=list.filter(c=>!c.driverOnly);
+  if(S.driver==='with')list=list.filter(c=>c.driverOpt);
   if(S.free)list=list.filter(c=>!clash(c.id,s,e).length);
   list.sort((a,b)=>S.sort==='pa'?a.rate-b.rate:S.sort==='pd'?b.rate-a.rate:b.seats-a.seats);
   const best=(OCC.find(o=>o.id===S.occ)||{cars:[]}).cars;
@@ -360,7 +360,7 @@ function renderFleet(anim){
     const days=Array.from({length:14},(_,k)=>{const d=addD(TODAY,k);return `<i class="${S.bookings.some(b=>b.carId===c.id&&overlaps(b,d,d))?'b':''}${d>=s&&d<=e?' s':''}" title="${nice(d)}"></i>`}).join('');
     return `<article class="car${bk?' booked':''}${anim?' anim':''}" style="--i:${i}"><span class="pill ${bk?'no':'ok'}">${bk?'Booked until '+nice(until):'Available'}</span>${best.includes(c.id)?`<span class="best">Great for ${occName(S.occ).toLowerCase()}</span>`:''}${stage(c)}
     <div class="body"><h3>${c.name}</h3><div class="specs"><span>${c.seats} seats</span><span>${c.gear}</span><span class="${c.ev?'ev':''}">${c.fuel}</span></div>
-    <div class="days" aria-label="Next 14 days">${days}</div><div class="note">${c.driverOnly?'Comes with our driver':'With driver or self-drive'}</div>
+    <div class="days" aria-label="Next 14 days">${days}</div><div class="note">${c.driverOpt?'Self-drive, or with a driver':'Self-drive only'}</div>
     <div class="price"><div><strong>${ETB(c.rate)}</strong> <small>/ day</small></div><button class="btn" data-book="${c.id}" ${bk?'disabled':''}>${bk?'Booked':'Book'}</button></div></div></article>`}).join('')
     :`<div class="empty" style="grid-column:1/-1">No cars match these filters. Try another type or turn off “Available only”.</div>`;
   const free=CARS.filter(c=>!S.bookings.some(b=>b.carId===c.id&&overlaps(b,TODAY,TODAY))).length;
@@ -388,47 +388,37 @@ if(!RM)setInterval(()=>{if(oauto&&!document.hidden){ov=(ov+1)%OCC.length;renderO
 
 /* booking dialog */
 let B=null;
-function quote(){
-  const c=cr(B.carId),air=B.occ==='airport',days=air?1:Math.max(1,diff(B.start,B.end)),rows=[];
-  if(air)rows.push(['Airport transfer, one way',Math.max(1500,Math.round(c.rate*.35/50)*50)]);
-  else rows.push([`${c.name}, ${days} day${days>1?'s':''} × ${ETB(c.rate)}`,c.rate*days]);
-  if(B.driver==='with'&&!air)rows.push([`Driver, ${days} day${days>1?'s':''}`,DRIVER*days]);
-  if(B.driver==='with'&&B.occ==='outoftown')rows.push(['Driver allowance out of town',PERDIEM*days]);
-  const p=PICKUP.find(x=>x[0]===B.pickup);if(p[2])rows.push([p[1],p[2]]);
-  for(const x of EXTRAS)if(B.extras.includes(x[0])&&(!x[4]||x[4]===B.occ))rows.push([x[1],x[3]==='flat'?x[2]:x[2]*days]);
-  const sub=rows.reduce((a,r)=>a+r[1],0);return {c,days,rows,sub,vat:sub*VAT,total:sub*(1+VAT)};
-}
-function openBook(id){B={carId:id,start:S.start,end:S.end,driver:cr(id).driverOnly?'with':S.driver,occ:S.occ,pickup:'bole',extras:S.occ==='wedding'?['deco']:[],name:'',phone:'',license:'',flight:'',notes:''};drawDlg();if(!$('dlg').open)$('dlg').showModal()}
+function quote(){const c=cr(B.carId),days=Math.max(1,diff(B.start,B.end));return {c,days,total:c.rate*days}}
+function openBook(id){B={carId:id,start:S.start,end:S.end,driver:S.driver==='with'&&cr(id).driverOpt?'with':'self',occ:S.occ,name:'',phone:'',license:'',flight:'',notes:''};if(B.occ==='airport')B.end=B.start;drawDlg();if(!$('dlg').open)$('dlg').showModal()}
 function drawDlg(){
-  const q=quote(),c=q.c,air=B.occ==='airport',noSelf=c.driverOnly||air;if(noSelf)B.driver='with';
+  const q=quote(),c=q.c,air=B.occ==='airport';if(!c.driverOpt)B.driver='self';if(air)B.end=B.start;
   $('dlgIn').innerHTML=`<button class="x" id="dX" aria-label="Close">×</button><div class="dlg"><form class="form" id="bf">
-  <section><h3>When and where</h3><div class="two"><label class="f">Pick-up date<input type="date" id="bS" min="${TODAY}" value="${B.start}" required></label><label class="f">${air?'Transfer date':'Return date'}<input type="date" id="bE" min="${B.start}" value="${air?B.start:B.end}" ${air?'disabled':''} required></label></div>
-  <label class="f">Pick-up point<select id="bP">${PICKUP.map(p=>`<option value="${p[0]}" ${p[0]===B.pickup?'selected':''}>${p[1]}${p[2]?' (+'+ETB(p[2])+')':''}</option>`).join('')}</select></label></section>
-  <section><h3>Do you need a driver?</h3><div class="opts">
-   <label class="opt"><input type="radio" name="drv" value="with" ${B.driver==='with'?'checked':''}><b>With driver</b><span>Professional, licensed driver. ${air?'Included in the transfer price.':ETB(DRIVER)+' a day.'}</span></label>
-   <label class="opt"><input type="radio" name="drv" value="self" ${B.driver==='self'?'checked':''} ${noSelf?'disabled':''}><b>Self-drive</b><span>${noSelf?(air?'Airport transfers always come with a driver.':'This car is only rented with our driver.'):'You drive. '+ETB(DEPOSIT)+' refundable deposit.'}</span></label></div>
+  <section><h3>When</h3><div class="two"><label class="f">Pick-up date<input type="date" id="bS" min="${TODAY}" value="${B.start}" required></label><label class="f">${air?'Transfer date':'Return date'}<input type="date" id="bE" min="${B.start}" value="${B.end}" ${air?'disabled':''} required></label></div></section>
+  <section><h3>${c.driverOpt?'Driver or self-drive?':'Self-drive'}</h3>${c.driverOpt?`<div class="opts">
+   <label class="opt"><input type="radio" name="drv" value="self" ${B.driver==='self'?'checked':''}><b>Self-drive</b><span>You drive. Bring your licence.</span></label>
+   <label class="opt"><input type="radio" name="drv" value="with" ${B.driver==='with'?'checked':''}><b>With driver</b><span>A driver comes with the car, same daily price.</span></label></div>`:`<p class="note" style="margin:0">This car is rented self-drive. Bring a valid driving licence.</p>`}
    ${B.driver==='self'?`<label class="f">Driving licence number<input id="bL" value="${esc(B.license)}" required></label>`:''}</section>
   <section><h3>What is the occasion?</h3><div class="chips">${OCC.map(o=>`<button type="button" class="chip" data-occ="${o.id}" aria-pressed="${o.id===B.occ}">${o.name}</button>`).join('')}</div>
    ${air?`<label class="f">Flight number<input id="bF" value="${esc(B.flight)}" placeholder="e.g. ET 501"></label>`:''}</section>
-  <section><h3>Extras</h3><div class="opts">${EXTRAS.filter(x=>!x[4]||x[4]===B.occ).map(x=>`<label class="opt"><input type="checkbox" data-x="${x[0]}" ${B.extras.includes(x[0])?'checked':''}><b>${x[1]}</b><span>${ETB(x[2])}${x[3]==='day'?' a day':''}</span></label>`).join('')}</div></section>
   <section><h3>Your details</h3><div class="two"><label class="f">Full name<input id="bN" value="${esc(B.name)}" autocomplete="name" required></label><label class="f">Phone<input id="bT" type="tel" value="${esc(B.phone)}" placeholder="+251 9…" autocomplete="tel" required></label></div>
-   <label class="f">Notes for us<textarea id="bO" placeholder="Pick-up time, number of guests, route">${esc(B.notes)}</textarea></label></section>
+   <label class="f">Notes for us<textarea id="bO" placeholder="Pick-up time, number of people">${esc(B.notes)}</textarea></label></section>
+  <section><h3>Pay by bank transfer</h3><div class="bank"><div><span>Bank</span><b>Commercial Bank of Ethiopia (CBE)</b></div><div><span>Account name</span><b>${esc(CBE.name)}</b></div><div><span>Account number</span><span><b>${esc(CBE.number)}</b> <button type="button" class="link" data-copy>Copy</button></span></div></div>
+   <p class="note" style="margin:0">Transfer ${ETB(q.total)} and keep the receipt. Questions? Call ${esc(PHONE)}.</p></section>
   <p class="err" id="bErr"></p><button class="btn" type="submit" id="bGo" style="justify-self:start">Confirm booking · ${ETB(q.total)}</button>
   </form><aside class="sum">${stage(c,false)}<h3>${c.name}</h3>
-  <div class="rows"><div><span>${nice(B.start)}${air?'':' to '+nice(B.end)}</span><span>${q.days} day${q.days>1?'s':''}</span></div><div><span>${occName(B.occ)}</span><span>${B.driver==='with'?'With driver':'Self-drive'}</span></div></div>
-  <div class="rows">${q.rows.map(r=>`<div><span>${r[0]}</span><span>${ETB(r[1])}</span></div>`).join('')}<div><span>VAT 15%</span><span>${ETB(q.vat)}</span></div></div>
+  <div class="rows"><div><span>${nice(B.start)}${air?'':' to '+nice(B.end)}</span><span>${q.days} day${q.days>1?'s':''}</span></div><div><span>${occName(B.occ)}</span><span>${B.driver==='with'?'With driver':'Self-drive'}</span></div><div><span>${ETB(c.rate)} × ${q.days} day${q.days>1?'s':''}</span><span>${ETB(q.total)}</span></div></div>
   <div class="rows tot"><div><span>Total</span><span>${ETB(q.total)}</span></div></div>
-  ${B.driver==='self'?`<p style="margin:0;font-size:14px">Plus ${ETB(DEPOSIT)} refundable deposit at pick-up.</p>`:''}<p style="margin:0;font-size:14px;opacity:.85">Pay at pick-up by cash, card or Telebirr.</p></aside></div>`;
+  <p style="margin:0;font-size:14px;opacity:.85">One price per day. Nothing else is added.</p></aside></div>`;
 }
 function keep(){const g=id=>$(id)?.value;B.name=g('bN')??B.name;B.phone=g('bT')??B.phone;B.notes=g('bO')??B.notes;if($('bL'))B.license=$('bL').value;if($('bF'))B.flight=$('bF').value}
 $('dlgIn').addEventListener('change',e=>{const t=e.target;keep();
   if(t.id==='bS'){B.start=t.value;if(B.end<B.start)B.end=B.start}
-  if(t.id==='bE')B.end=t.value;if(t.id==='bP')B.pickup=t.value;if(t.name==='drv')B.driver=t.value;
-  if(t.dataset.x)B.extras=t.checked?[...B.extras,t.dataset.x]:B.extras.filter(x=>x!==t.dataset.x);
-  if(['bS','bE','bP'].includes(t.id)||t.name==='drv'||t.dataset.x)drawDlg()});
+  if(t.id==='bE')B.end=t.value;if(t.name==='drv')B.driver=t.value;
+  if(['bS','bE'].includes(t.id)||t.name==='drv')drawDlg()});
 $('dlgIn').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='dX'||t.dataset.close!==undefined){$('dlg').close();return}
-  if(t.dataset.occ){keep();B.occ=t.dataset.occ;if(B.occ==='wedding'&&!B.extras.includes('deco'))B.extras.push('deco');if(B.occ==='airport')B.end=B.start;drawDlg()}});
+  if(t.dataset.copy!==undefined){navigator.clipboard?.writeText(CBE.number.replace(/\s/g,'')).then(()=>t.textContent='Copied',()=>{}).catch(()=>{});return}
+  if(t.dataset.occ){keep();B.occ=t.dataset.occ;if(B.occ==='airport')B.end=B.start;drawDlg()}});
 $('dlgIn').addEventListener('submit',async e=>{e.preventDefault();keep();
   const err=m=>{$('bErr').textContent=m},end=B.occ==='airport'?B.start:B.end;
   if(!B.start||!end||end<B.start)return err('Choose a return date on or after the pick-up date.');
@@ -437,7 +427,7 @@ $('dlgIn').addEventListener('submit',async e=>{e.preventDefault();keep();
   if(B.driver==='self'&&!B.license.trim())return err('Add your driving licence number for self-drive.');
   if(clash(B.carId,B.start,end).length)return err('Sorry, this car was just booked for those dates. Pick other dates or another car.');
   const q=quote(),ref='AB-'+Math.random().toString(36).slice(2,6).toUpperCase(),np=B.name.trim().split(/\s+/);
-  const rec={ref,carId:B.carId,start:B.start,end,driver:B.driver,occ:B.occ,pickup:B.pickup,extras:B.extras,total:Math.round(q.total),first:np[0]+(np[1]?' '+np[1][0]+'.':''),uid:uid||'',created:new Date().toISOString()};
+  const rec={ref,carId:B.carId,start:B.start,end,driver:B.driver,occ:B.occ,total:Math.round(q.total),first:np[0]+(np[1]?' '+np[1][0]+'.':''),uid:uid||'',created:new Date().toISOString()};
   const contact={ref,name:B.name.trim(),phone:B.phone.trim(),license:B.license.trim(),flight:B.flight.trim(),notes:B.notes.trim()};
   $('bGo').disabled=true;$('bGo').textContent='Booking…';
   try{
@@ -446,7 +436,8 @@ $('dlgIn').addEventListener('submit',async e=>{e.preventDefault();keep();
   }catch(x){$('bGo').disabled=false;$('bGo').textContent='Confirm booking';return err(x&&x.code==='invalid_argument'?'Your access to this page lets you browse but not book. Ask AB Car Rental for booking access.':'We could not save the booking. Please try again.')}
   renderFleet(false);
   $('dlgIn').innerHTML=`<button class="x" id="dX" aria-label="Close">×</button><div class="done">${stage(q.c,false)}<p class="note" style="margin:0">Booking confirmed</p><div class="ref">${esc(ref)}</div>
-  <p style="max-width:32em;margin:0">${esc(q.c.name)}, ${nice(B.start)}${end!==B.start?' to '+nice(end):''}, ${B.driver==='with'?'with driver':'self-drive'}, for ${esc(occName(B.occ).toLowerCase())}. Total ${ETB(q.total)}. We will call ${esc(B.phone)} to confirm the pick-up time.</p>
+  <p style="max-width:32em;margin:0">${esc(q.c.name)}, ${nice(B.start)}${end!==B.start?' to '+nice(end):''}, ${B.driver==='with'?'with driver':'self-drive'}, for ${esc(occName(B.occ).toLowerCase())}. Total ${ETB(q.total)}.</p>
+  <p style="max-width:32em;margin:0">Transfer ${ETB(q.total)} to CBE account ${esc(CBE.number)} (${esc(CBE.name)}) and keep the receipt. We will call ${esc(B.phone)} to confirm. Questions? Call ${esc(PHONE)}.</p>
   <button class="btn" data-close>Done</button></div>`;
 });
 
@@ -471,6 +462,7 @@ $('deskRows').addEventListener('click',async e=>{const k=e.target.closest('[data
   if(mode==='db'){try{await db.doc('bookings/'+ref).delete()}catch(x){b.textContent='Not allowed'}}
   else{const all=local.get().filter(x=>x.ref!==ref);local.set(all);S.bookings=all;renderFleet(false)}});
 
+document.querySelectorAll('.phone').forEach(e=>{e.textContent=PHONE;e.href='tel:'+PHONE.replace(/\s/g,'')});
 syncSlip();S.bookings=local.get();showHero(0);renderOcc();renderFleet(true);
 
 /* shared bookings */

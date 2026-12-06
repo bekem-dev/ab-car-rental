@@ -159,6 +159,9 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
 @media(max-width:800px){.adm{grid-template-columns:1fr;height:auto;max-height:80dvh;overflow-y:auto}.olist{max-height:240px;border-right:0;border-bottom:1px solid var(--line)}.kv{grid-template-columns:110px minmax(0,1fr)}}
 @media(max-width:600px){.two,.opts{grid-template-columns:1fr}.tools input[type=search]{width:100%}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+.atabs{display:flex;gap:8px;padding:14px 18px 0}.atabs button{min-height:44px;padding:8px 18px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--tx);font:700 16px Electrolize,sans-serif;cursor:pointer}.atabs button[aria-selected=true]{background:var(--cy);color:var(--bg);border-color:var(--cy)}
+#carsPane{padding:16px 18px 24px;display:grid;gap:14px}.crow{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:#0b1038}.crow.hid{opacity:.6}.crow .th{width:96px;height:62px;border-radius:8px;background:var(--stage);overflow:hidden}.crow .th img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.crow b{display:block}.crow small{color:var(--mut)}.crow .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.crow .acts input{width:110px}.cform{display:grid;gap:14px;border:1px solid var(--line);border-radius:14px;padding:16px;background:#0b1038}.cform .ph{display:flex;gap:10px;flex-wrap:wrap}.cform .ph figure{margin:0;position:relative;width:120px;height:76px;border-radius:8px;background:var(--stage);overflow:hidden}.cform .ph img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.cform .ph button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:var(--bg);color:#fff;cursor:pointer}.cform .row{display:flex;gap:10px;flex-wrap:wrap}.cform select{min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:#070a22;color:var(--tx);padding:8px 12px;font:inherit}
+@media(max-width:600px){.crow{grid-template-columns:80px minmax(0,1fr)}.crow .th{width:80px}.crow .acts{grid-column:1/-1;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -210,7 +213,7 @@ const TODAY=ymd(new Date());
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
 
-const CARS=[
+const BASE=[
  {id:'yuan',name:'BYD Yuan Up',cls:'SUV',ev:1,n:3,seats:5,gear:'Automatic',fuel:'Electric',rate:4500},
  {id:'dzire',name:'Suzuki Dzire',cls:'Economy',n:2,seats:5,gear:'Manual',fuel:'Petrol',rate:3500},
  {id:'avante',name:'Hyundai Avante',cls:'Sedan',n:1,seats:5,gear:'Automatic',fuel:'Petrol',rate:5000},
@@ -221,7 +224,23 @@ const CARS=[
  {id:'id6',name:'Volkswagen ID.6',cls:'SUV',ev:1,n:2,seats:7,gear:'Automatic',fuel:'Electric',rate:9500},
  {id:'v8',name:'Toyota Land Cruiser V8',cls:'SUV',n:5,seats:7,gear:'Automatic, 4x4',fuel:'Diesel',rate:16000}
 ];
-const HERO=['v8','id6','song','creta','bz4','id4','yuan','avante','dzire'];
+const BASEORD=['v8','id6','song','creta','bz4','id4','yuan','avante','dzire'];
+let FL={},ALL=[],CARS=[],HERO=[];
+const ordOf=id=>{const i=BASEORD.indexOf(id);return i<0?100:i};
+function buildFleet(){
+  const m=BASE.map(c=>({...c,builtin:1,photos:Array.from({length:c.n},(_,i)=>`img/${c.id}-${i+1}.webp`)}));
+  const out=[];
+  for(const c of m){const o=FL[c.id];if(o&&typeof o==='object'){const x={...c};
+    if(typeof o.name==='string'&&o.name.trim())x.name=o.name;if(typeof o.cls==='string'&&o.cls)x.cls=o.cls;
+    if(+o.seats>0)x.seats=+o.seats;if(typeof o.gear==='string'&&o.gear)x.gear=o.gear;if(typeof o.fuel==='string'&&o.fuel){x.fuel=o.fuel;x.ev=/electric/i.test(o.fuel)?1:0}
+    if(+o.rate>0)x.rate=+o.rate;if('driverOpt' in o)x.driverOpt=o.driverOpt?1:0;x.hidden=!!o.hidden;
+    if(Array.isArray(o.imgs)&&o.imgs.length)x.photos=o.imgs.filter(v=>typeof v==='string'&&v.startsWith('data:image/'));
+    out.push(x)}else out.push(c)}
+  for(const [id,o] of Object.entries(FL)){if(BASE.some(c=>c.id===id)||!o||!o.custom||typeof o.name!=='string'||!Array.isArray(o.imgs))continue;
+    const ph=o.imgs.filter(v=>typeof v==='string'&&v.startsWith('data:image/'));if(!ph.length||!(+o.rate>0))continue;
+    out.push({id,name:o.name,cls:o.cls||'Car',ev:/electric/i.test(o.fuel||'')?1:0,driverOpt:o.driverOpt?1:0,seats:+o.seats||5,gear:o.gear||'Automatic',fuel:o.fuel||'Petrol',rate:+o.rate,hidden:!!o.hidden,custom:1,ts:+o.ts||0,photos:ph})}
+  out.forEach(c=>c.n=c.photos.length);
+  ALL=out.sort((a,b)=>ordOf(a.id)-ordOf(b.id)||(a.ts||0)-(b.ts||0));CARS=ALL.filter(c=>!c.hidden);HERO=CARS.map(c=>c.id)}
 const OCC=[
  {id:'wedding',name:'Wedding',txt:'Arrive in style on the big day. Pick a clean, modern car for the couple or the family.',perks:['Clean, modern cars','Book several cars for the convoy','Pay by CBE bank transfer'],cars:['v8','id6','id4','avante'],icon:'M20 6c-4 0-7 3-7 7 0 6 7 10 7 10s7-4 7-10c0-4-3-7-7-7z M8 30h24 M12 34h16'},
  {id:'day',name:'Day trip',txt:'Entoto, the Debre Zeit lakes or Wenchi, out in the morning and back the same night.',perks:['Pick the car that fits your group','Electric and petrol options','One simple price per day'],cars:['creta','song','bz4','yuan'],icon:'M4 30l10-14 8 10 6-6 8 10z M28 10a4 4 0 1 0 0.1 0'},
@@ -234,10 +253,10 @@ const OCC=[
 ];
 const DLG_OCC=['wedding','day','other'];
 const PHONE='+251 911 000 000',CBE={name:'AB Car Rental',number:'1000 0000 0000 0'};
-const cr=id=>CARS.find(c=>c.id===id);
+const cr=id=>ALL.find(c=>c.id===id);
 const occName=id=>(OCC.find(o=>o.id===id)||{name:id}).name;
 const occLabel=(id,txt)=>!id?'Not chosen yet':id==='other'?((txt||'').trim()||'Other'):occName(id);
-const imgs=(c,lazy)=>Array.from({length:c.n},(_,i)=>`<img src="img/${c.id}-${i+1}.webp" alt="${c.name}" class="${i?'':'on'}" ${i&&lazy?'loading="lazy"':''} decoding="async">`).join('');
+const imgs=(c,lazy)=>c.photos.map((src,i)=>`<img src="${esc(src)}" alt="${esc(c.name)}" class="${i?'':'on'}" ${i&&lazy?'loading="lazy"':''} decoding="async">`).join('');
 const stage=(c,lazy=true)=>`<div class="stage" data-n="${c.n}" data-i="0">${imgs(c,lazy)}${c.n>1?`<div class="dots">${Array.from({length:c.n},(_,i)=>`<button type="button" data-d="${i}" class="${i?'':'on'}" aria-label="Photo ${i+1} of ${c.n}"></button>`).join('')}</div>`:''}</div>`;
 
 /* every card cycles through its photos */
@@ -255,11 +274,11 @@ document.addEventListener('pointerover',e=>{const st=e.target.closest&&e.target.
 
 /* hero: big rotating photos, in order */
 let hi=0,hel=0,hpause=false;
-$('hStage').innerHTML=HERO.map(id=>`<img src="img/${id}-1.webp" alt="${cr(id).name}">`).join('');
+function buildHero(){$('hStage').innerHTML=HERO.map(id=>`<img src="${esc(cr(id).photos[0])}" alt="${esc(cr(id).name)}">`).join('');if(hi>=HERO.length)hi=0;if(HERO.length)showHero(hi);else $('cap').innerHTML=''}
 function showHero(i){
   const n=HERO.length,old=hi;hi=(i+n)%n;hel=0;const c=cr(HERO[hi]);
   $('hStage').querySelectorAll(':scope>img').forEach((x,k)=>{x.classList.toggle('on',k===hi);x.classList.toggle('out',k===old&&old!==hi)});
-  $('cap').innerHTML=`<button class="nv" data-hp aria-label="Previous car">‹</button><div class="pop"><h3>${c.name}</h3><small>${ETB(c.rate)} / day</small></div><button class="btn" style="padding:8px 18px;min-height:44px" data-hb="${c.id}">Book</button><button class="nv" data-hn aria-label="Next car">›</button>`;
+  $('cap').innerHTML=`<button class="nv" data-hp aria-label="Previous car">‹</button><div class="pop"><h3>${esc(c.name)}</h3><small>${ETB(c.rate)} / day</small></div><button class="btn" style="padding:8px 18px;min-height:44px" data-hb="${c.id}">Book</button><button class="nv" data-hn aria-label="Next car">›</button>`;
 }
 if(!RM)setInterval(()=>{if(hpause||document.hidden)return;hel+=100;$('hProg').style.width=Math.min(100,hel/50)+'%';if(hel>=5000)showHero(hi+1)},100);
 $('top').addEventListener('pointerenter',()=>hpause=true);$('top').addEventListener('pointerleave',()=>hpause=false);
@@ -269,6 +288,7 @@ $('cap').addEventListener('click',e=>{if(e.target.closest('[data-hp]'))showHero(
 const S={start:TODAY,end:TODAY,occ:'wedding',text:'',bookings:[]};
 let db=null,uid=null,mode='local',isOwner=false;
 const local={get(){try{return JSON.parse(localStorage.getItem('abBookings')||'[]')}catch(e){return []}},set(v){try{localStorage.setItem('abBookings',JSON.stringify(v))}catch(e){}}};
+const lf={get(){try{return JSON.parse(localStorage.getItem('abFleet')||'{}')}catch(e){return {}}},set(v){try{localStorage.setItem('abFleet',JSON.stringify(v));return true}catch(e){return false}}};
 const overlaps=(b,s,e)=>b.start<=e&&b.end>=s;
 const clash=(c,s,e)=>S.bookings.filter(b=>b.carId===c&&overlaps(b,s,e));
 
@@ -278,7 +298,7 @@ const norm=t=>String(t).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).f
 function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
 function matches(c,q){
   const toks=norm(q);if(!toks.length)return true;
-  const words=norm(c.name+' '+c.cls+' '+c.fuel+' '+(ALIAS[c.id]||'')),hay=words.join(' ');
+  const words=norm(c.name+' '+c.cls+' '+c.fuel+' '+c.gear+' '+(ALIAS[c.id]||'')),hay=words.join(' ');
   return toks.every(t=>hay.includes(t)||(t.length>=4&&words.some(w=>lev(t,w)<=(t.length>=6?2:1))));
 }
 function renderFleet(anim){
@@ -288,7 +308,7 @@ function renderFleet(anim){
     const cl=clash(c.id,s,e),bk=cl.length>0;
     const days=Array.from({length:14},(_,k)=>{const d=addD(TODAY,k);return `<i class="${S.bookings.some(b=>b.carId===c.id&&overlaps(b,d,d))?'b':''}${d>=s&&d<=e?' s':''}" title="${nice(d)}"></i>`}).join('');
     return `<article class="car${anim?' anim':''}" style="--i:${i}"><span class="pill ${bk?'no':'ok'}">${bk?'Unavailable':'Available'} · ${s===TODAY?'today':nice(s)}</span>${stage(c)}
-    <div class="body"><h3>${c.name}</h3><div class="specs"><span>${c.seats} seats</span><span>${c.gear}</span><span class="${c.ev?'ev':''}">${c.fuel}</span></div>
+    <div class="body"><h3>${esc(c.name)}</h3><div class="specs"><span>${esc(c.seats)} seats</span><span>${esc(c.gear)}</span><span class="${c.ev?'ev':''}">${esc(c.fuel)}</span></div>
     <div class="days" aria-label="Next 14 days: green is free, pink is booked">${days}</div><div class="note">${c.driverOpt?'Self-drive, or with a driver':'Self-drive only'}</div>${bk?`<div class="note" style="color:var(--no)">Booked on this day. Tap Book to choose another day.</div>`:''}
     <div class="price"><div><strong>${ETB(c.rate)}</strong> <small>/ day</small></div><button class="btn" data-book="${c.id}">Book</button></div></div></article>`}).join('')
     :`<div class="empty" style="grid-column:1/-1">No cars match your search.</div>`;
@@ -371,16 +391,16 @@ $('cars').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||RM)retu
 $('cars').addEventListener('pointerout',e=>{const c=e.target.closest('.car');if(c&&!c.contains(e.relatedTarget)){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}});
 /* admin dashboard: password screen, then every order one at a time */
 const ADMIN_SALT='bc07b694822ca4b7e3d23e052836647e',ADMIN_HASH='acdc0262b78c21a89abf13e683dd0c6fae5c65a386c68f2ff8d73990cbbc9f1f';
-const ADM={on:false,sel:null,fails:0,lock:0,cache:{}};
+const ADM={tab:'orders',edit:null,on:false,sel:null,fails:0,lock:0,cache:{}};
 async function pbk(pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const salt=Uint8Array.from(ADMIN_SALT.match(/../g).map(h=>parseInt(h,16)));const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function openAdmin(){ADM.on=false;ADM.sel=null;ADM.cache={};renderAdmin();$('admDlg').showModal();setTimeout(()=>$('admPw')&&$('admPw').focus(),50)}
+function openAdmin(){ADM.tab='orders';ADM.edit=null;ADM.on=false;ADM.sel=null;ADM.cache={};renderAdmin();$('admDlg').showModal();setTimeout(()=>$('admPw')&&$('admPw').focus(),50)}
 $('navBook').addEventListener('click',openAdmin);
 $('admX').addEventListener('click',()=>$('admDlg').close());
 $('admDlg').addEventListener('close',()=>{ADM.on=false;ADM.sel=null;$('admIn').innerHTML=''});
 function renderAdmin(){
   if(!ADM.on){$('admIn').innerHTML=`<form class="login" id="admForm"><h2>Admin</h2><p class="note" style="margin:0">Enter the admin password to see all orders.</p><label class="f">Password<input type="password" id="admPw" autocomplete="current-password" required></label><p class="err" id="admErr"></p><button class="btn" type="submit" style="justify-self:start">Log in</button></form>`;return}
-  $('admIn').innerHTML=`<div class="stats" id="admStats"></div>${mode==='db'&&!isOwner?'<p class="banner" style="margin:12px 18px 0">Customer details and photos only load when you open this page signed in to claude.ai as the owner.</p>':''}<div class="adm"><div class="olist" id="olist"></div><div class="det" id="odet"></div></div>`;
-  renderAdminList();
+  $('admIn').innerHTML=`<div class="atabs" role="tablist"><button type="button" data-tab="orders" aria-selected="${ADM.tab!=='cars'}">Orders</button><button type="button" data-tab="cars" aria-selected="${ADM.tab==='cars'}">Cars and prices</button></div>${ADM.tab==='cars'?'<div id="carsPane"></div>':`<div class="stats" id="admStats"></div>${mode==='db'&&!isOwner?'<p class="banner" style="margin:12px 18px 0">Customer details and photos only load when you open this page signed in to claude.ai as the owner.</p>':''}<div class="adm"><div class="olist" id="olist"></div><div class="det" id="odet"></div></div>`}`;
+  if(ADM.tab==='cars')renderCars();else renderAdminList();
 }
 $('admIn').addEventListener('submit',async e=>{if(e.target.id!=='admForm')return;e.preventDefault();
   const now=Date.now(),er=$('admErr');if(now<ADM.lock){er.textContent='Too many tries. Wait 30 seconds.';return}
@@ -438,16 +458,81 @@ $('qDay').value=TODAY;$('qDay').min=TODAY;
 $('qDay').addEventListener('change',e=>{const v=e.target.value&&e.target.value>=TODAY?e.target.value:TODAY;S.start=S.end=v;e.target.value=v;renderFleet(false)});
 
 document.querySelectorAll('.phone').forEach(e=>{e.textContent=PHONE;e.href='tel:'+PHONE.replace(/\s/g,'')});
-S.bookings=local.get();showHero(0);renderFleet(true);
+S.bookings=local.get();FL=lf.get();buildFleet();buildHero();renderFleet(true);
 
 /* shared bookings */
+
+/* admin: cars and prices */
+function applyFleet(){buildFleet();buildHero();renderFleet(false);if(ADM.on&&$('admDlg').open&&ADM.tab==='cars'&&!ADM.edit)renderCars()}
+async function saveFleetDoc(id,doc){
+  if(mode==='db'){await db.doc('fleet/'+id).set(doc);return true}
+  const all=lf.get();all[id]=doc;if(!lf.set(all))throw new Error('full');FL=all;applyFleet();return true}
+async function deleteFleetDoc(id){
+  if(mode==='db'){await db.doc('fleet/'+id).delete();return}
+  const all=lf.get();delete all[id];lf.set(all);FL=all;applyFleet()}
+const FUELS=['Petrol','Diesel','Electric','Hybrid'],CLASSES=['Economy','Sedan','SUV','Van','Luxury'],GEARS=['Automatic','Manual'];
+function carDoc(c,over){const o=FL[c.id]||{};return {id:c.id,name:c.name,cls:c.cls,seats:c.seats,gear:c.gear,fuel:c.fuel,rate:c.rate,driverOpt:c.driverOpt?1:0,hidden:!!c.hidden,custom:c.custom?1:0,ts:c.ts||o.ts||0,...(Array.isArray(o.imgs)&&o.imgs.length?{imgs:o.imgs}:{}),...over}}
+function renderCars(){
+  const P=$('carsPane');if(!P)return;
+  if(ADM.edit){const f=ADM.edit,opt=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+    P.innerHTML=`<form class="cform" id="cf"><h3 style="margin:0">${f.id?'Edit car':'Add a new car'}</h3>
+    <label class="f">Car name<input id="cfN" value="${esc(f.name)}" maxlength="50" placeholder="e.g. Toyota Corolla" required></label>
+    <div class="two"><label class="f">Class<select id="cfC">${opt(CLASSES,f.cls)}</select></label><label class="f">Fuel<select id="cfF">${opt(FUELS,f.fuel)}</select></label></div>
+    <div class="two"><label class="f">Gearbox<select id="cfG">${opt(GEARS,f.gear)}</select></label><label class="f">Seats<input id="cfS" type="number" min="1" max="20" step="1" value="${esc(f.seats)}" required></label></div>
+    <label class="f">Price per day (ETB)<input id="cfP" type="number" min="1" step="1" value="${esc(f.rate)}" required></label>
+    <label class="f" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" id="cfD" style="width:22px;height:22px;min-height:0" ${f.driverOpt?'checked':''}> Customers can also choose a driver for this car (same price)</label>
+    <div><span class="slabel">Photos (first photo is the main one, up to 4)</span><div class="ph">${f.imgs.map((v,i)=>`<figure><img src="${esc(v)}" alt="Photo ${i+1}"><button type="button" data-rmimg="${i}" aria-label="Remove photo ${i+1}">×</button></figure>`).join('')}</div>
+    ${f.imgs.length<4?`<label class="up" style="margin-top:10px"><input type="file" accept="image/*" multiple id="cfI"><span>${f.imgs.length?'Add more photos':'Choose photos'}</span></label>`:''}</div>
+    ${f.builtin&&f.keepOld?'<p class="note" style="margin:0">Current photos are kept unless you add new ones.</p>':''}
+    <p class="err" id="cfE"></p><div class="row"><button class="btn" type="submit">Save car</button><button class="btn alt" type="button" data-cancel>Cancel</button></div></form>`;return}
+  P.innerHTML=`<div class="row" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><p class="note" style="margin:0">Change a price and tap Save. Hidden cars do not show on the website.</p><button class="btn" data-addcar>Add a new car</button></div>
+  ${ALL.map(c=>`<div class="crow ${c.hidden?'hid':''}" data-car="${esc(c.id)}"><div class="th"><img src="${esc(c.photos[0])}" alt=""></div><div><b>${esc(c.name)}</b><small>${esc(c.cls)} · ${esc(c.seats)} seats · ${esc(c.gear)} · ${esc(c.fuel)}${c.driverOpt?' · driver option':''}${c.hidden?' · hidden':''}</small><span class="err" data-msg></span></div>
+  <div class="acts"><input type="number" min="1" step="1" value="${c.rate}" aria-label="Price per day for ${esc(c.name)}" data-price><button class="btn" style="min-height:40px;padding:6px 14px" data-saveprice>Save</button><button class="btn alt" style="min-height:40px;padding:6px 14px" data-editcar>Edit</button><button class="btn danger" style="min-height:40px;padding:6px 14px" data-hide>${c.hidden?'Show':'Hide'}</button>${c.custom?'<button class="btn danger" style="min-height:40px;padding:6px 14px" data-delcar>Delete</button>':''}</div></div>`).join('')}`;
+}
+function readCf(){const f=ADM.edit;if(!f||!$('cfN'))return;f.name=$('cfN').value;f.cls=$('cfC').value;f.fuel=$('cfF').value;f.gear=$('cfG').value;f.seats=$('cfS').value;f.rate=$('cfP').value;f.driverOpt=$('cfD').checked}
+function shrinkCar(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('read'))};im.onload=()=>{URL.revokeObjectURL(url);
+  const W=800,H=500,r=Math.min(W*.94/im.width,H*.94/im.height),w=Math.round(im.width*r),h=Math.round(im.height*r),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+  let q=.82,u=c.toDataURL('image/jpeg',q);while(u.length>55000&&q>.3){q-=.08;u=c.toDataURL('image/jpeg',q)}
+  if(!u.startsWith('data:image/jpeg')||u.length>60000)rej(new Error('big'));else res(u)};im.src=url})}
+document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='cfI'||!ADM.edit)return;readCf();const f=ADM.edit,er=$('cfE');er.textContent='Preparing photos…';
+  for(const file of [...t.files]){if(f.imgs.length>=4)break;if(!file.type.startsWith('image/')){er.textContent='Only photos can be added.';continue}
+    try{f.imgs.push(await shrinkCar(file));f.changed=1}catch(x){er.textContent='We could not read one of the photos. Try a JPG or PNG.';renderCars();return}}
+  renderCars()});
+$('admIn').addEventListener('click',async e=>{
+  const tb=e.target.closest('[data-tab]');if(tb){ADM.tab=tb.dataset.tab;ADM.edit=null;renderAdmin();return}
+  if(!$('carsPane'))return;
+  if(e.target.closest('[data-addcar]')){ADM.edit={id:'',name:'',cls:'SUV',fuel:'Petrol',gear:'Automatic',seats:5,rate:'',driverOpt:false,imgs:[]};renderCars();return}
+  if(e.target.closest('[data-cancel]')){ADM.edit=null;renderCars();return}
+  const rm=e.target.closest('[data-rmimg]');if(rm){readCf();ADM.edit.imgs.splice(+rm.dataset.rmimg,1);ADM.edit.changed=1;renderCars();return}
+  const row=e.target.closest('[data-car]');if(!row)return;const c=ALL.find(x=>x.id===row.dataset.car);if(!c)return;const msg=m=>{const x=row.querySelector('[data-msg]');if(x)x.textContent=m};
+  const fail=()=>msg(mode==='db'&&!isOwner?'Sign in to claude.ai as the owner to save changes.':'Could not save. Try again.');
+  try{
+  if(e.target.closest('[data-saveprice]')){const v=Math.round(+row.querySelector('[data-price]').value);if(!(v>0)){msg('Enter a price above 0.');return}
+    await saveFleetDoc(c.id,carDoc(c,{rate:v}));msg('');const b=e.target.closest('button');b.textContent='Saved';setTimeout(()=>{b.textContent='Save'},1500);return}
+  if(e.target.closest('[data-hide]')){await saveFleetDoc(c.id,carDoc(c,{hidden:!c.hidden}));return}
+  if(e.target.closest('[data-editcar]')){const o=FL[c.id]||{};ADM.edit={id:c.id,builtin:!!c.builtin,keepOld:1,name:c.name,cls:c.cls,fuel:c.fuel,gear:c.gear,seats:c.seats,rate:c.rate,driverOpt:!!c.driverOpt,imgs:Array.isArray(o.imgs)?[...o.imgs]:(c.custom?[...c.photos]:[]),changed:0};
+    if(c.builtin&&!ADM.edit.imgs.length)ADM.edit.imgs=[];renderCars();return}
+  const d=e.target.closest('[data-delcar]');if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Tap again to delete';return}await deleteFleetDoc(c.id);return}
+  }catch(x){fail()}
+});
+$('admIn').addEventListener('submit',async e=>{if(e.target.id!=='cf')return;e.preventDefault();readCf();const f=ADM.edit,er=$('cfE');
+  const name=f.name.trim(),seats=Math.round(+f.seats),rate=Math.round(+f.rate);
+  if(!name)return er.textContent='Enter the car name.';if(!(seats>=1&&seats<=20))return er.textContent='Seats must be between 1 and 20.';if(!(rate>0))return er.textContent='Enter a price per day above 0.';
+  if(!f.id&&!f.imgs.length)return er.textContent='Add at least one photo.';
+  if(f.imgs.join('').length>235000)return er.textContent='The photos are too big together. Remove one.';
+  const id=f.id||'c'+Date.now().toString(36);
+  const doc={id,name,cls:f.cls,seats,gear:f.gear,fuel:f.fuel,rate,driverOpt:f.driverOpt?1:0,hidden:f.id?!!(cr(id)&&cr(id).hidden):false,custom:f.builtin?0:1,ts:f.id?(cr(id)&&cr(id).ts)||0:Date.now()};
+  if(f.imgs.length)doc.imgs=f.imgs;
+  er.textContent='Saving…';
+  try{await saveFleetDoc(id,doc);ADM.edit=null;renderCars()}catch(x){er.textContent=mode==='db'&&!isOwner?'Sign in to claude.ai as the owner to save changes.':'Could not save. The photos may be too big. Try fewer photos.'}});
 (async()=>{
   const ban=$('banner'),show=t=>{ban.hidden=!t;ban.textContent=t||''};
   let timer=setTimeout(()=>show('Live availability is taking a while to load. What you see may be out of date.'),10000);
   try{db=await window.claude?.use?.('db')}catch(x){db=null}
   if(!db){clearTimeout(timer);show('Bookings on this copy are saved in this browser only.');return}
   try{const u=await window.claude.use('user');if(u){uid=await u.id();isOwner=!!(await u.isOwner?.())||!!(await u.canEdit?.())}}catch(x){}
-  mode='db';S.bookings=[];renderFleet(false);
+  mode='db';S.bookings=[];FL={};buildFleet();buildHero();renderFleet(false);
+  db.collection('fleet').onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const x=d.data();if(x&&typeof x.id==='string')m[x.id]=x});FL=m;applyFleet()},()=>{});
   db.collection('bookings').onSnapshot(snap=>{
     S.bookings=snap.docs.map(d=>d.data()).filter(b=>b&&typeof b.carId==='string'&&/^\d{4}-\d\d-\d\d$/.test(b.start)&&/^\d{4}-\d\d-\d\d$/.test(b.end));
     if(!snap.metadata.fromCache){clearTimeout(timer);show('')}

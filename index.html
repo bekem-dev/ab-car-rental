@@ -218,11 +218,14 @@ const OCC=[
  {id:'event',name:'Corporate event',txt:'Guests, delegations and conferences. Several cars at one clear daily price.',perks:['Book several cars at once','Spacious SUVs and sedans','One simple price per day'],cars:['v8','id6','bz4'],icon:'M6 14h28v18H6z M14 14V8h12v6'},
  {id:'outoftown',name:'Out of town',txt:'Multi-day trips to Bahir Dar, Hawassa or Lalibela. Take the 4x4 for the long road.',perks:['4x4 Land Cruiser for rough roads','Petrol and diesel cars for long distances','Priced per day, for any number of days'],cars:['v8','creta','avante','dzire'],icon:'M4 32h32 M8 32l8-18 6 10 4-6 8 14'},
  {id:'family',name:'Family and holidays',txt:'Timket, Meskel, Genna and relatives arriving from abroad. Seven seats when you need them.',perks:['7-seat cars for the whole family','Spacious SUVs','One simple price per day'],cars:['id6','v8','creta'],icon:'M12 14a4 4 0 1 0 .1 0 M28 14a4 4 0 1 0 .1 0 M4 34c0-7 4-12 8-12s8 5 8 12 M20 34c0-7 4-12 8-12s8 5 8 12'},
- {id:'errand',name:'City errands',txt:'Meetings, shopping and appointments across the city without parking stress.',perks:['Low daily rates','Easy to park compact cars','Electric options for city driving'],cars:['yuan','dzire','avante','song'],icon:'M8 10h24l-3 20H11z M15 10a5 5 0 0 1 10 0'}
+ {id:'errand',name:'City errands',txt:'Meetings, shopping and appointments across the city without parking stress.',perks:['Low daily rates','Easy to park compact cars','Electric options for city driving'],cars:['yuan','dzire','avante','song'],icon:'M8 10h24l-3 20H11z M15 10a5 5 0 0 1 10 0'},
+ {id:'other',name:'Other',txt:'',perks:[],cars:[],icon:''}
 ];
+const DLG_OCC=['wedding','day','other'];
 const PHONE='+251 911 000 000',CBE={name:'AB Car Rental',number:'1000 0000 0000 0'};
 const cr=id=>CARS.find(c=>c.id===id);
 const occName=id=>(OCC.find(o=>o.id===id)||{name:id}).name;
+const occLabel=(id,txt)=>!id?'Not chosen yet':id==='other'?((txt||'').trim()||'Other'):occName(id);
 const imgs=(c,lazy)=>Array.from({length:c.n},(_,i)=>`<img src="img/${c.id}-${i+1}.webp" alt="${c.name}" class="${i?'':'on'}" ${i&&lazy?'loading="lazy"':''} decoding="async">`).join('');
 const stage=(c,lazy=true)=>`<div class="stage" data-n="${c.n}" data-i="0">${imgs(c,lazy)}${c.n>1?`<div class="dots">${Array.from({length:c.n},(_,i)=>`<button type="button" data-d="${i}" class="${i?'':'on'}" aria-label="Photo ${i+1} of ${c.n}"></button>`).join('')}</div>`:''}</div>`;
 
@@ -284,15 +287,15 @@ function renderDesk(){
   const rows=[...S.bookings].filter(b=>b.end>=TODAY).sort((a,b)=>a.start<b.start?-1:1);
   $('deskCount').textContent=rows.length?`${rows.length} upcoming`:'';
   $('deskRows').innerHTML=rows.length?rows.map(b=>{const c=cr(b.carId),mine=isOwner||(uid&&b.uid===uid)||mode==='local';
-    return `<tr><td data-l="Ref" class="nw">${esc(b.ref)}</td><td data-l="Car">${esc(c?c.name:b.carId)}</td><td data-l="Dates" class="nw">${esc(nice(b.start))}${b.end!==b.start?' – '+esc(nice(b.end)):''}</td><td data-l="Occasion">${esc(occName(b.occ))}</td><td data-l="Driver">${b.driver==='with'?'With driver':'Self-drive'}</td><td data-l="Customer">${esc(b.first)}</td><td data-l="Total" class="n">${esc(ETB(+b.total||0))}</td><td data-l="">${isOwner&&b.uid?`<button class="link" data-contact="${esc(b.uid)}" data-ref="${esc(b.ref)}">Contact</button> <button class="link" data-docs="${esc(b.uid)}" data-ref="${esc(b.ref)}">Documents</button> `:''}${mine?`<button class="link" data-cancel="${esc(b.ref)}">Cancel</button>`:''}</td></tr>`}).join('')
+    return `<tr><td data-l="Ref" class="nw">${esc(b.ref)}</td><td data-l="Car">${esc(c?c.name:b.carId)}</td><td data-l="Dates" class="nw">${esc(nice(b.start))}${b.end!==b.start?' – '+esc(nice(b.end)):''}</td><td data-l="Occasion">${esc(b.occ==='other'&&b.occText?b.occText:occName(b.occ))}</td><td data-l="Driver">${b.driver==='with'?'With driver':'Self-drive'}</td><td data-l="Customer">${esc(b.first)}</td><td data-l="Total" class="n">${esc(ETB(+b.total||0))}</td><td data-l="">${isOwner&&b.uid?`<button class="link" data-contact="${esc(b.uid)}" data-ref="${esc(b.ref)}">Contact</button> <button class="link" data-docs="${esc(b.uid)}" data-ref="${esc(b.ref)}">Documents</button> `:''}${mine?`<button class="link" data-cancel="${esc(b.ref)}">Cancel</button>`:''}</td></tr>`}).join('')
     :`<tr><td colspan="8" class="note" style="padding:24px 8px">No bookings yet. Book a car and it appears here, and shows as booked for everyone.</td></tr>`;
 }
 
 /* booking dialog */
 let B=null;
 function quote(){const c=cr(B.carId),days=Math.max(1,diff(B.start,B.end));return {c,days,total:c.rate*days}}
-function openBook(id){B={carId:id,start:TODAY,end:addD(TODAY,1),driver:'self',occ:S.occ,name:'',phone:'',license:'',flight:'',notes:'',docs:{}};if(B.occ==='airport')B.end=B.start;drawDlg();if(!$('dlg').open)$('dlg').showModal()}
-const DOCS={lic:'Driving licence photo',id:'ID card (Fayda) photo',rcpt:'Bank transfer receipt'};
+function openBook(id){B={carId:id,start:TODAY,end:addD(TODAY,1),driver:'self',occ:'',occText:'',name:'',phone:'',flight:'',notes:'',docs:{}};if(B.occ==='airport')B.end=B.start;drawDlg();if(!$('dlg').open)$('dlg').showModal()}
+const DOCS={idf:'ID card (Fayda), front',idb:'ID card (Fayda), back',licf:'Driving licence, front',licb:'Driving licence, back',rcpt:'Bank transfer receipt'};
 const slotInner=k=>{const have=B.docs[k];return `<span class="slabel">${DOCS[k]}</span><label class="up"><input type="file" accept="image/*" data-k="${k}"><span>${have?'Replace photo':'Choose or take a photo'}</span></label>${have?`<img src="${have}" alt="Preview: ${DOCS[k]}">`:''}<span class="err" id="se-${k}"></span>`};
 const slot=k=>`<div class="slot" id="slot-${k}">${slotInner(k)}</div>`;
 function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('read'))};im.onload=()=>{URL.revokeObjectURL(url);let max=1400,q=.78;for(let t=0;t<10;t++){const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*r));c.height=Math.max(1,Math.round(im.height*r));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<200000){res(d);return}q=Math.max(.45,q-.06);max=Math.round(max*.85)}rej(new Error('big'))};im.src=url})}
@@ -304,20 +307,21 @@ function drawDlg(){
    <label class="opt"><input type="radio" name="drv" value="self" ${B.driver==='self'?'checked':''}><b>Self-drive</b><span>You drive. Bring your licence.</span></label>
    <label class="opt"><input type="radio" name="drv" value="with" ${B.driver==='with'?'checked':''}><b>With driver</b><span>A driver comes with the car, same daily price.</span></label></div>`:`<p class="note" style="margin:0">This car is rented self-drive. Bring a valid driving licence.</p>`}
 </section>
-  <section><h3>What is the occasion?</h3><div class="chips">${OCC.map(o=>`<button type="button" class="chip" data-occ="${o.id}" aria-pressed="${o.id===B.occ}">${o.name}</button>`).join('')}</div>
+  <section><h3>What is the occasion?</h3><div class="chips">${DLG_OCC.map(id=>`<button type="button" class="chip" data-occ="${id}" aria-pressed="${id===B.occ}">${occName(id)}</button>`).join('')}</div>
+   ${B.occ==='other'?`<label class="f">Write your occasion<input id="bX" value="${esc(B.occText)}" maxlength="60" placeholder="e.g. Graduation, business trip" required></label>`:''}
    ${air?`<label class="f">Flight number<input id="bF" value="${esc(B.flight)}" placeholder="e.g. ET 501"></label>`:''}</section>
-  <section><h3>Your documents</h3>${slot('id')}${B.driver==='self'?slot('lic'):''}<p class="note" style="margin:0">Photos are saved privately. Only AB Car Rental can see them.</p></section>
+  <section><h3>Your documents</h3><div class="two">${slot('idf')}${slot('idb')}</div>${B.driver==='self'?`<div class="two">${slot('licf')}${slot('licb')}</div>`:''}<p class="note" style="margin:0">Photos are saved privately. Only AB Car Rental can see them.</p></section>
   <section><h3>Your details</h3><div class="two"><label class="f">Full name<input id="bN" value="${esc(B.name)}" autocomplete="name" required></label><label class="f">Phone<input id="bT" type="tel" value="${esc(B.phone)}" placeholder="+251 9…" autocomplete="tel" required></label></div>
-   <label class="f">Notes for us<textarea id="bO" placeholder="Pick-up time, number of people">${esc(B.notes)}</textarea></label></section>
+   <label class="f">Notes for us (optional)<textarea id="bO" placeholder="Pick-up time, number of people">${esc(B.notes)}</textarea></label></section>
   <section><h3>Pay by bank transfer</h3><div class="bank"><div><span>Bank</span><b>Commercial Bank of Ethiopia (CBE)</b></div><div><span>Account name</span><b>${esc(CBE.name)}</b></div><div><span>Account number</span><span><b>${esc(CBE.number)}</b> <button type="button" class="link" data-copy>Copy</button></span></div></div>
    <p class="note" style="margin:0">Transfer ${ETB(q.total)} first, then upload the receipt here. Questions? Call ${esc(PHONE)}.</p>${slot('rcpt')}</section>
   <p class="err" id="bErr"></p><button class="btn" type="submit" id="bGo" style="justify-self:start">Confirm booking · ${ETB(q.total)}</button>
   </form><aside class="sum">${stage(c,false)}<h3>${c.name}</h3>
-  <div class="rows"><div><span>${nice(B.start)}${air?'':' to '+nice(B.end)}</span><span>${q.days} day${q.days>1?'s':''}</span></div><div><span>${occName(B.occ)}</span><span>${B.driver==='with'?'With driver':'Self-drive'}</span></div><div><span>${ETB(c.rate)} × ${q.days} day${q.days>1?'s':''}</span><span>${ETB(q.total)}</span></div></div>
+  <div class="rows"><div><span>${nice(B.start)}${air?'':' to '+nice(B.end)}</span><span>${q.days} day${q.days>1?'s':''}</span></div><div><span>${esc(occLabel(B.occ,B.occText))}</span><span>${B.driver==='with'?'With driver':'Self-drive'}</span></div><div><span>${ETB(c.rate)} × ${q.days} day${q.days>1?'s':''}</span><span>${ETB(q.total)}</span></div></div>
   <div class="rows tot"><div><span>Total</span><span>${ETB(q.total)}</span></div></div>
   <p style="margin:0;font-size:14px;opacity:.85">One price per day. Nothing else is added.</p></aside></div>`;
 }
-function keep(){const g=id=>$(id)?.value;B.name=g('bN')??B.name;B.phone=g('bT')??B.phone;B.notes=g('bO')??B.notes;if($('bF'))B.flight=$('bF').value}
+function keep(){if($('bX'))B.occText=$('bX').value;const g=id=>$(id)?.value;B.name=g('bN')??B.name;B.phone=g('bT')??B.phone;B.notes=g('bO')??B.notes;if($('bF'))B.flight=$('bF').value}
 $('dlgIn').addEventListener('change',async e=>{const t=e.target;keep();
   if(t.type==='file'){const k=t.dataset.k,f=t.files[0];if(!f)return;const msg=m=>{const x=$('se-'+k);if(x)x.textContent=m};msg('Preparing photo…');
     try{B.docs[k]=await shrink(f)}catch(x){delete B.docs[k];$('slot-'+k).innerHTML=slotInner(k);msg('We could not read that photo. Try a JPG or PNG.');return}
@@ -334,12 +338,12 @@ $('dlgIn').addEventListener('submit',async e=>{e.preventDefault();keep();
   if(!B.start||!end||end<B.start)return err('Choose a return date on or after the pick-up date.');
   if(B.start<TODAY)return err('Pick-up cannot be in the past.');
   if(!B.name.trim()||B.phone.replace(/\D/g,'').length<9)return err('Add your name and a phone number we can call.');
-  if(!B.docs.id)return err('Add a photo of your ID card.');
-  if(B.driver==='self'&&!B.docs.lic)return err('Add a photo of your driving licence.');
-  if(!B.docs.rcpt)return err('Add your bank transfer receipt after you pay.');
+  if(!B.occ)return err('Choose the occasion.');
+  if(B.occ==='other'&&!B.occText.trim())return err('Write your occasion.');
+  for(const k of ['idf','idb',...(B.driver==='self'?['licf','licb']:[]),'rcpt'])if(!B.docs[k])return err(k==='rcpt'?'Add your bank transfer receipt after you pay.':'Add a photo: '+DOCS[k]+'.');
   if(clash(B.carId,B.start,end).length)return err('Sorry, this car was just booked for those dates. Pick other dates or another car.');
   const q=quote(),ref='AB-'+Math.random().toString(36).slice(2,6).toUpperCase(),np=B.name.trim().split(/\s+/);
-  const rec={ref,carId:B.carId,start:B.start,end,driver:B.driver,occ:B.occ,total:Math.round(q.total),first:np[0]+(np[1]?' '+np[1][0]+'.':''),uid:uid||'',created:new Date().toISOString()};
+  const rec={ref,carId:B.carId,start:B.start,end,driver:B.driver,occ:B.occ,occText:B.occ==='other'?B.occText.trim().slice(0,60):'',total:Math.round(q.total),first:np[0]+(np[1]?' '+np[1][0]+'.':''),uid:uid||'',created:new Date().toISOString()};
   const contact={ref,name:B.name.trim(),phone:B.phone.trim(),flight:B.flight.trim(),notes:B.notes.trim()};
   $('bGo').disabled=true;$('bGo').textContent='Booking…';
   try{
@@ -348,7 +352,7 @@ $('dlgIn').addEventListener('submit',async e=>{e.preventDefault();keep();
   }catch(x){$('bGo').disabled=false;$('bGo').textContent='Confirm booking';return err(x&&x.code==='invalid_argument'?'Your access to this page lets you browse but not book. Ask AB Car Rental for booking access.':x&&x.code==='nouid'?'Please sign in to claude.ai so we can save your documents, then try again.':'We could not save the booking or your photos. Please try again.')}
   renderFleet(false);
   $('dlgIn').innerHTML=`<button class="x" id="dX" aria-label="Close">×</button><div class="done">${stage(q.c,false)}<p class="note" style="margin:0">Booking confirmed</p><div class="ref">${esc(ref)}</div>
-  <p style="max-width:32em;margin:0">${esc(q.c.name)}, ${nice(B.start)}${end!==B.start?' to '+nice(end):''}, ${B.driver==='with'?'with driver':'self-drive'}, for ${esc(occName(B.occ).toLowerCase())}. Total ${ETB(q.total)}.</p>
+  <p style="max-width:32em;margin:0">${esc(q.c.name)}, ${nice(B.start)}${end!==B.start?' to '+nice(end):''}, ${B.driver==='with'?'with driver':'self-drive'}, for ${esc(occLabel(B.occ,B.occText).toLowerCase())}. Total ${ETB(q.total)}.</p>
   <p style="max-width:32em;margin:0">We received your documents and receipt. We will check the transfer of ${ETB(q.total)} to CBE account ${esc(CBE.number)} and call ${esc(B.phone)} to confirm. Questions? Call ${esc(PHONE)}.</p>
   <button class="btn" data-close>Done</button></div>`;
 });

@@ -74,8 +74,6 @@ textarea{min-height:72px;resize:vertical}
 .car:hover::after{opacity:1}
 .car.anim{animation:up .6s both;animation-delay:calc(var(--i)*60ms)}
 .car .stage{aspect-ratio:16/10}
-.car.booked .stage>img{filter:grayscale(.9) brightness(.8)}
-.car.booked .stage::after{content:"Unavailable";position:absolute;inset:0;display:grid;place-items:center;font:600 44px Teko,sans-serif;text-transform:uppercase;color:var(--no);background:rgb(10 14 39/.45);transform:rotate(-8deg);z-index:2}
 .pill{position:absolute;top:12px;left:12px;z-index:3;font-size:14px;padding:4px 12px;border-radius:999px;background:rgb(10 14 39/.9);border:1px solid currentColor}
 .pill.ok{color:var(--ok)}.pill.no{color:var(--no)}
 .pill::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;animation:pulse 1.6s infinite}
@@ -289,10 +287,10 @@ function renderFleet(anim){
   $('cars').innerHTML=list.length?list.map((c,i)=>{
     const cl=clash(c.id,s,e),bk=cl.length>0;
     const days=Array.from({length:14},(_,k)=>{const d=addD(TODAY,k);return `<i class="${S.bookings.some(b=>b.carId===c.id&&overlaps(b,d,d))?'b':''}${d>=s&&d<=e?' s':''}" title="${nice(d)}"></i>`}).join('');
-    return `<article class="car${bk?' booked':''}${anim?' anim':''}" style="--i:${i}"><span class="pill ${bk?'no':'ok'}">${bk?'Unavailable':'Available'} · ${s===TODAY?'today':nice(s)}</span>${stage(c)}
+    return `<article class="car${anim?' anim':''}" style="--i:${i}"><span class="pill ${bk?'no':'ok'}">${bk?'Unavailable':'Available'} · ${s===TODAY?'today':nice(s)}</span>${stage(c)}
     <div class="body"><h3>${c.name}</h3><div class="specs"><span>${c.seats} seats</span><span>${c.gear}</span><span class="${c.ev?'ev':''}">${c.fuel}</span></div>
-    <div class="days" aria-label="Next 14 days: green is free, pink is booked">${days}</div><div class="note">${c.driverOpt?'Self-drive, or with a driver':'Self-drive only'}</div>
-    <div class="price"><div><strong>${ETB(c.rate)}</strong> <small>/ day</small></div><button class="btn" data-book="${c.id}" ${bk?'disabled':''}>${bk?'Unavailable':'Book'}</button></div></div></article>`}).join('')
+    <div class="days" aria-label="Next 14 days: green is free, pink is booked">${days}</div><div class="note">${c.driverOpt?'Self-drive, or with a driver':'Self-drive only'}</div>${bk?`<div class="note" style="color:var(--no)">Booked on this day. Tap Book to choose another day.</div>`:''}
+    <div class="price"><div><strong>${ETB(c.rate)}</strong> <small>/ day</small></div><button class="btn" data-book="${c.id}">Book</button></div></div></article>`}).join('')
     :`<div class="empty" style="grid-column:1/-1">No cars match your search.</div>`;
   if(ADM.on&&$('admDlg').open)renderAdminList();
 }
@@ -300,7 +298,8 @@ function renderFleet(anim){
 /* booking dialog */
 let B=null;
 function quote(){const c=cr(B.carId),days=Math.max(1,diff(B.start,B.end));return {c,days,total:c.rate*days}}
-function openBook(id){B={carId:id,start:S.start,end:addD(S.start,1),driver:'self',occ:'',occText:'',name:'',phone:'',flight:'',notes:'',docs:{}};if(B.occ==='airport')B.end=B.start;drawDlg();if(!$('dlg').open)$('dlg').showModal()}
+function nextFree(id,from){for(let i=0;i<180;i++){const d=addD(from,i);if(!clash(id,d,addD(d,1)).length)return d}return from}
+function openBook(id){const st=clash(id,S.start,addD(S.start,1)).length?nextFree(id,S.start):S.start;B={moved:st!==S.start?S.start:'',carId:id,start:st,end:addD(st,1),driver:'self',occ:'',occText:'',name:'',phone:'',flight:'',notes:'',docs:{}};if(B.occ==='airport')B.end=B.start;drawDlg();if(!$('dlg').open)$('dlg').showModal()}
 const DOCS={idf:'ID card (Fayda), front',idb:'ID card (Fayda), back',licf:'Driving licence, front',licb:'Driving licence, back',rcpt:'Bank transfer receipt'};
 const slotInner=k=>{const have=B.docs[k];return `<span class="slabel">${DOCS[k]}</span><label class="up"><input type="file" accept="image/*" data-k="${k}"><span>${have?'Replace photo':'Choose or take a photo'}</span></label>${have?`<img src="${have}" alt="Preview: ${DOCS[k]}">`:''}<span class="err" id="se-${k}"></span>`};
 const slot=k=>`<div class="slot" id="slot-${k}">${slotInner(k)}</div>`;
@@ -310,7 +309,7 @@ function drawDlg(){
   const busy=clash(B.carId,B.start,B.end).length>0;
   $('dlgIn').innerHTML=`<button class="x" id="dX" aria-label="Close">×</button><div class="dlg"><form class="form" id="bf">
   <section><h3>When</h3><div class="two"><label class="f">Pick-up date<input type="date" id="bS" min="${TODAY}" value="${B.start}" required></label><label class="f">${air?'Transfer date':'Return date'}<input type="date" id="bE" min="${B.start}" value="${B.end}" ${air?'disabled':''} required></label></div>
-  <p class="${busy?'av-no':'av-ok'}">${busy?'Unavailable on these dates. Pick other dates.':'Available on these dates.'}</p></section>
+  ${B.moved?`<p class="av-no">This car is unavailable on ${nice(B.moved)}. We picked its next free day. You can change the dates.</p>`:''}<p class="${busy?'av-no':'av-ok'}">${busy?'Unavailable on these dates. Pick other dates.':'Available on these dates.'}</p></section>
   <section><h3>${c.driverOpt?'Driver or self-drive?':'Self-drive'}</h3>${c.driverOpt?`<div class="opts">
    <label class="opt"><input type="radio" name="drv" value="self" ${B.driver==='self'?'checked':''}><b>Self-drive</b><span>You drive. Bring your licence.</span></label>
    <label class="opt"><input type="radio" name="drv" value="with" ${B.driver==='with'?'checked':''}><b>With driver</b><span>A driver comes with the car, same daily price.</span></label></div>`:`<p class="note" style="margin:0">This car is rented self-drive. Bring a valid driving licence.</p>`}
@@ -334,8 +333,8 @@ $('dlgIn').addEventListener('change',async e=>{const t=e.target;keep();
   if(t.type==='file'){const k=t.dataset.k,f=t.files[0];if(!f)return;const msg=m=>{const x=$('se-'+k);if(x)x.textContent=m};msg('Preparing photo…');
     try{B.docs[k]=await shrink(f)}catch(x){delete B.docs[k];$('slot-'+k).innerHTML=slotInner(k);msg('We could not read that photo. Try a JPG or PNG.');return}
     $('slot-'+k).innerHTML=slotInner(k);return}
-  if(t.id==='bS'){B.start=t.value;if(B.end<B.start)B.end=B.start}
-  if(t.id==='bE')B.end=t.value;if(t.name==='drv')B.driver=t.value;
+  if(t.id==='bS'){B.moved='';B.start=t.value;if(B.end<B.start)B.end=B.start}
+  if(t.id==='bE'){B.moved='';B.end=t.value}if(t.name==='drv')B.driver=t.value;
   if(['bS','bE'].includes(t.id)||t.name==='drv')drawDlg()});
 $('dlgIn').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='dX'||t.dataset.close!==undefined){$('dlg').close();return}
@@ -360,7 +359,7 @@ $('dlgIn').addEventListener('submit',async e=>{e.preventDefault();keep();
   }catch(x){$('bGo').disabled=false;$('bGo').textContent='Confirm booking';return err(x&&x.code==='invalid_argument'?'Your access to this page lets you browse but not book. Ask AB Car Rental for booking access.':x&&x.code==='nouid'?'Please sign in to claude.ai so we can save your documents, then try again.':'We could not save the booking or your photos. Please try again.')}
   renderFleet(false);
   $('dlgIn').innerHTML=`<button class="x" id="dX" aria-label="Close">×</button><div class="done">${stage(q.c,false)}<p class="note" style="margin:0">Booking confirmed</p><div class="ref">${esc(ref)}</div>
-  <p style="max-width:32em;margin:0">${esc(q.c.name)}, ${nice(B.start)}${end!==B.start?' to '+nice(end):''}, ${B.driver==='with'?'with driver':'self-drive'}, for ${esc(occLabel(B.occ,B.occText).toLowerCase())}. Total ${ETB(q.total)}.</p>
+  <p style="max-width:32em;margin:0">${esc(q.c.name)}, ${nice(B.start)}${end!==B.start?' to '+nice(end):''}, ${B.driver==='with'?'with driver':'self-drive'}, for ${esc(B.occ==='other'?occLabel(B.occ,B.occText):occLabel(B.occ,B.occText).toLowerCase())}. Total ${ETB(q.total)}.</p>
   <p style="max-width:32em;margin:0">We received your documents and receipt. We will check the transfer of ${ETB(q.total)} to CBE account ${esc(CBE.number)} and call ${esc(B.phone)} to confirm. Questions? Call ${esc(PHONE)}.</p>
   <button class="btn" data-close>Done</button></div>`;
 });
@@ -387,7 +386,7 @@ $('admIn').addEventListener('submit',async e=>{if(e.target.id!=='admForm')return
   const now=Date.now(),er=$('admErr');if(now<ADM.lock){er.textContent='Too many tries. Wait 30 seconds.';return}
   er.textContent='Checking…';
   let ok=false;try{ok=(await pbk($('admPw').value))===ADMIN_HASH}catch(x){}
-  if(ok){ADM.on=true;ADM.fails=0;renderAdmin()}else{ADM.fails++;if(ADM.fails>=5){ADM.lock=now+30000;ADM.fails=0}er.textContent='Wrong password.'}});
+  if(ok){ADM.on=true;ADM.fails=0;renderAdmin()}else{ADM.fails++;if(ADM.fails>=5){ADM.lock=now+30000;ADM.fails=0;er.textContent='Too many tries. Wait 30 seconds.';return}er.textContent='Wrong password.'}});
 const fmtDT=t=>{const d=new Date(t);return isNaN(d)?'—':d.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
 function renderAdminList(){
   const L=$('olist');if(!L)return;
@@ -400,8 +399,8 @@ function renderAdminList(){
 async function loadOrder(b){
   if(ADM.cache[b.ref])return;const rec={contact:null,docs:{}};ADM.cache[b.ref]=rec;
   try{
-    if(mode==='db'){if(!b.uid)return;const d=await db.doc(`contacts/${b.uid}/b/${b.ref}`).get();rec.contact=d.exists?d.data():null;
-      for(const k of Object.keys(DOCS)){const x=await db.doc(`contacts/${b.uid}/d/${b.ref}_${k}`).get();if(x.exists&&typeof x.data().img==='string'&&x.data().img.startsWith('data:image/jpeg;base64,'))rec.docs[k]=x.data().img}}
+    if(mode==='db'){if(b.uid){const d=await db.doc(`contacts/${b.uid}/b/${b.ref}`).get();rec.contact=d.exists?d.data():null;
+      for(const k of Object.keys(DOCS)){const x=await db.doc(`contacts/${b.uid}/d/${b.ref}_${k}`).get();if(x.exists&&typeof x.data().img==='string'&&x.data().img.startsWith('data:image/jpeg;base64,'))rec.docs[k]=x.data().img}}}
     else{const l=local.get().find(x=>x.ref===b.ref);if(l&&l.contact){rec.contact=l.contact;rec.docs=l.contact.docs||{}}}
   }catch(x){rec.err=true}
   if(ADM.sel===b.ref)renderDetail();
@@ -428,7 +427,7 @@ $('admIn').addEventListener('click',async e=>{
   const v=e.target.closest('[data-verify]');
   if(v){const b=S.bookings.find(x=>x.ref===v.dataset.verify);if(!b)return;const nv=!b.verified;
     try{if(mode==='db')await db.doc('bookings/'+b.ref).update({verified:nv});else{const all=local.get();const x=all.find(y=>y.ref===b.ref);if(x)x.verified=nv;local.set(all);S.bookings=all}}catch(x){v.textContent='Could not update';return}
-    b.verified=nv;renderAdminList();return}
+    S.bookings=S.bookings.map(x=>x.ref===b.ref?{...x,verified:nv}:x);renderAdminList();return}
   const d=e.target.closest('[data-del]');
   if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Tap again to delete';return}
     const ref=d.dataset.del;

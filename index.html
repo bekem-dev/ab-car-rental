@@ -75,7 +75,7 @@ textarea{min-height:72px;resize:vertical}
 .car.anim{animation:up .6s both;animation-delay:calc(var(--i)*60ms)}
 .car .stage{aspect-ratio:16/10}
 .car.booked .stage>img{filter:grayscale(.9) brightness(.8)}
-.car.booked .stage::after{content:"Booked";position:absolute;inset:0;display:grid;place-items:center;font:600 54px Teko,sans-serif;text-transform:uppercase;color:var(--no);background:rgb(10 14 39/.45);transform:rotate(-8deg);z-index:2}
+.car.booked .stage::after{content:"Unavailable";position:absolute;inset:0;display:grid;place-items:center;font:600 44px Teko,sans-serif;text-transform:uppercase;color:var(--no);background:rgb(10 14 39/.45);transform:rotate(-8deg);z-index:2}
 .pill{position:absolute;top:12px;left:12px;z-index:3;font-size:14px;padding:4px 12px;border-radius:999px;background:rgb(10 14 39/.9);border:1px solid currentColor}
 .pill.ok{color:var(--ok)}.pill.no{color:var(--no)}
 .pill::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;animation:pulse 1.6s infinite}
@@ -129,6 +129,22 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
 .up:hover{background:#161c58}.up input{position:absolute;opacity:0;width:1px;height:1px}.up:focus-within{outline:3px solid var(--cy);outline-offset:2px}
 .slot img{max-height:150px;max-width:100%;width:auto;border-radius:10px;border:1px solid var(--line);justify-self:start}
 .docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.docs figure{margin:0}.docs img{width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}.docs figcaption{color:var(--mut);margin-bottom:6px}
+.dayf{display:grid;gap:4px;font-size:13px;color:var(--mut)}.dayf input{min-height:54px;border-radius:14px}
+.av-ok{color:var(--ok);margin:0;font-size:15px}.av-no{color:var(--no);margin:0;font-size:15px}
+.login{padding:40px 28px;max-width:440px;margin:0 auto;display:grid;gap:14px}
+.adm{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);height:min(78dvh,760px)}
+.olist{overflow-y:auto;border-right:1px solid var(--line);padding:12px}
+.oi{display:grid;gap:2px;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:14px;background:#0b1038;margin-bottom:8px;cursor:pointer}
+.oi[aria-selected=true]{border-color:var(--cy);background:#161c58;box-shadow:0 0 16px rgb(0 240 255/.25)}
+.oi b{font-weight:400;color:var(--cy)}.oi span{font-size:14px;color:var(--mut)}
+.det{overflow-y:auto;padding:22px 24px;display:grid;gap:18px;align-content:start}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;margin:0}.kv dt{color:var(--mut)}.kv dd{margin:0;overflow-wrap:anywhere}
+.stats{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:18px 70px 14px 24px;border-bottom:1px solid var(--line)}
+.stat{border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:#0b1038}.stat b{display:block;font:400 20px Audiowide,sans-serif;color:var(--cy)}.stat span{font-size:13px;color:var(--mut)}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid currentColor;font-size:13px}.tag.v{color:var(--ok)}.tag.p{color:#ffd166}
+.act{display:flex;gap:10px;flex-wrap:wrap}
+.btn.danger{background:transparent;border:1.5px solid var(--no);color:var(--no)}
+.docs img{cursor:zoom-in}.docs figure.big{grid-column:1/-1}
 .err{color:var(--no);font-size:14px;min-height:1em;margin:0}
 .done{padding:36px 28px;text-align:center;display:grid;gap:14px;justify-items:center}
 .done .stage{width:min(380px,90%);border-radius:18px;aspect-ratio:16/10}
@@ -142,6 +158,7 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
 @media(max-width:960px){.dlg{grid-template-columns:1fr}.sum{position:static;order:-1}.hero{display:flex;flex-direction:column;align-items:stretch;min-height:0}.hc{order:-1;padding:30px max(5vw,16px) 24px}.hc .in{max-width:none}.hbg{position:relative;flex:none;height:64vw;max-height:460px}.hbg>img{width:100%}.hbg::after{background:linear-gradient(180deg,var(--bg),rgb(10 14 39/0) 22%)}.cap{position:static;margin:14px max(5vw,16px) 20px;justify-content:space-between}}
 
 
+@media(max-width:800px){.adm{grid-template-columns:1fr;height:auto;max-height:80dvh;overflow-y:auto}.olist{max-height:240px;border-right:0;border-bottom:1px solid var(--line)}.kv{grid-template-columns:110px minmax(0,1fr)}}
 @media(max-width:600px){.two,.opts{grid-template-columns:1fr}.tools input[type=search]{width:100%}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
 </style>
@@ -149,7 +166,7 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#top"><b>AB</b>Car Rental</a>
-  <div class="links"><button type="button" class="lnk" id="navBook">Bookings</button><a href="#contact">Contact</a></div>
+  <div class="links"><button type="button" class="lnk" id="navBook">Admin</button><a href="#contact">Contact</a></div>
 </div></nav>
 
 <header class="hero" id="top">
@@ -167,7 +184,7 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
 <section class="band" id="fleet"><div class="wrap">
   <h2 style="margin-bottom:22px">Available cars</h2>
   <div class="banner" id="banner" hidden></div>
-  <div class="tools"><input type="search" id="qText" placeholder="Search a car" aria-label="Search a car"></div>
+  <div class="tools"><input type="search" id="qText" placeholder="Search a car" aria-label="Search a car"><label class="dayf">Check a day<input type="date" id="qDay" aria-label="Check availability on this day"></label></div>
   <div class="grid" id="cars"></div>
 </div></section>
 </main>
@@ -178,11 +195,7 @@ dialog::backdrop{background:rgb(4 6 20/.8)}
   <div><h3>Talk to us</h3><p>Phone: <a class="tel phone" href="#contact"></a></p><p>Pay by CBE bank transfer</p></div>
   <div><h3>Note</h3><p>Phone number, address and bank account are sample content to replace with your own.</p></div>
 </div></footer>
-<dialog id="deskDlg" aria-label="Bookings"><button class="x" id="deskX" aria-label="Close">×</button><div style="padding:28px 24px 24px">
-  <h2 style="margin-bottom:6px">Bookings</h2><p class="note" id="deskCount" style="margin:0 0 16px"></p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Ref</th><th>Car</th><th>Dates</th><th>Occasion</th><th>Driver</th><th>Customer</th><th style="text-align:right">Total</th><th></th></tr></thead><tbody id="deskRows"></tbody></table></div>
-</div></dialog>
-<dialog id="docDlg" aria-label="Customer documents"><button class="x" id="docX" aria-label="Close">×</button><div style="padding:28px 24px 24px"><h2 id="docT" style="margin-bottom:16px"></h2><div class="docs" id="docBody"></div></div></dialog>
+<dialog id="admDlg" aria-label="Admin dashboard"><button class="x" id="admX" aria-label="Close">×</button><div id="admIn"></div></dialog>
 <dialog id="dlg" aria-label="Book a car"><div id="dlgIn"></div></dialog>
 
 <script>
@@ -274,35 +287,30 @@ function renderFleet(anim){
   const s=S.start,e=S.end;
   const list=CARS.filter(c=>matches(c,S.text)).sort((a,b)=>a.rate-b.rate);
   $('cars').innerHTML=list.length?list.map((c,i)=>{
-    const cl=clash(c.id,s,e),bk=cl.length>0,until=bk?cl.reduce((m,b)=>b.end>m?b.end:m,''):'';
+    const cl=clash(c.id,s,e),bk=cl.length>0;
     const days=Array.from({length:14},(_,k)=>{const d=addD(TODAY,k);return `<i class="${S.bookings.some(b=>b.carId===c.id&&overlaps(b,d,d))?'b':''}${d>=s&&d<=e?' s':''}" title="${nice(d)}"></i>`}).join('');
-    return `<article class="car${bk?' booked':''}${anim?' anim':''}" style="--i:${i}"><span class="pill ${bk?'no':'ok'}">${bk?'Booked until '+nice(until):'Available today'}</span>${stage(c)}
+    return `<article class="car${bk?' booked':''}${anim?' anim':''}" style="--i:${i}"><span class="pill ${bk?'no':'ok'}">${bk?'Unavailable':'Available'} · ${s===TODAY?'today':nice(s)}</span>${stage(c)}
     <div class="body"><h3>${c.name}</h3><div class="specs"><span>${c.seats} seats</span><span>${c.gear}</span><span class="${c.ev?'ev':''}">${c.fuel}</span></div>
     <div class="days" aria-label="Next 14 days: green is free, pink is booked">${days}</div><div class="note">${c.driverOpt?'Self-drive, or with a driver':'Self-drive only'}</div>
-    <div class="price"><div><strong>${ETB(c.rate)}</strong> <small>/ day</small></div><button class="btn" data-book="${c.id}">Book</button></div></div></article>`}).join('')
+    <div class="price"><div><strong>${ETB(c.rate)}</strong> <small>/ day</small></div><button class="btn" data-book="${c.id}" ${bk?'disabled':''}>${bk?'Unavailable':'Book'}</button></div></div></article>`}).join('')
     :`<div class="empty" style="grid-column:1/-1">No cars match your search.</div>`;
-  renderDesk();
-}
-function renderDesk(){
-  const rows=[...S.bookings].filter(b=>b.end>=TODAY).sort((a,b)=>a.start<b.start?-1:1);
-  $('deskCount').textContent=rows.length?`${rows.length} upcoming`:'';
-  $('deskRows').innerHTML=rows.length?rows.map(b=>{const c=cr(b.carId),mine=isOwner||(uid&&b.uid===uid)||mode==='local';
-    return `<tr><td data-l="Ref" class="nw">${esc(b.ref)}</td><td data-l="Car">${esc(c?c.name:b.carId)}</td><td data-l="Dates" class="nw">${esc(nice(b.start))}${b.end!==b.start?' – '+esc(nice(b.end)):''}</td><td data-l="Occasion">${esc(b.occ==='other'&&b.occText?b.occText:occName(b.occ))}</td><td data-l="Driver">${b.driver==='with'?'With driver':'Self-drive'}</td><td data-l="Customer">${esc(b.first)}</td><td data-l="Total" class="n">${esc(ETB(+b.total||0))}</td><td data-l="">${isOwner&&b.uid?`<button class="link" data-contact="${esc(b.uid)}" data-ref="${esc(b.ref)}">Contact</button> <button class="link" data-docs="${esc(b.uid)}" data-ref="${esc(b.ref)}">Documents</button> `:''}${mine?`<button class="link" data-cancel="${esc(b.ref)}">Cancel</button>`:''}</td></tr>`}).join('')
-    :`<tr><td colspan="8" class="note" style="padding:24px 8px">No bookings yet. Book a car and it appears here, and shows as booked for everyone.</td></tr>`;
+  if(ADM.on&&$('admDlg').open)renderAdminList();
 }
 
 /* booking dialog */
 let B=null;
 function quote(){const c=cr(B.carId),days=Math.max(1,diff(B.start,B.end));return {c,days,total:c.rate*days}}
-function openBook(id){B={carId:id,start:TODAY,end:addD(TODAY,1),driver:'self',occ:'',occText:'',name:'',phone:'',flight:'',notes:'',docs:{}};if(B.occ==='airport')B.end=B.start;drawDlg();if(!$('dlg').open)$('dlg').showModal()}
+function openBook(id){B={carId:id,start:S.start,end:addD(S.start,1),driver:'self',occ:'',occText:'',name:'',phone:'',flight:'',notes:'',docs:{}};if(B.occ==='airport')B.end=B.start;drawDlg();if(!$('dlg').open)$('dlg').showModal()}
 const DOCS={idf:'ID card (Fayda), front',idb:'ID card (Fayda), back',licf:'Driving licence, front',licb:'Driving licence, back',rcpt:'Bank transfer receipt'};
 const slotInner=k=>{const have=B.docs[k];return `<span class="slabel">${DOCS[k]}</span><label class="up"><input type="file" accept="image/*" data-k="${k}"><span>${have?'Replace photo':'Choose or take a photo'}</span></label>${have?`<img src="${have}" alt="Preview: ${DOCS[k]}">`:''}<span class="err" id="se-${k}"></span>`};
 const slot=k=>`<div class="slot" id="slot-${k}">${slotInner(k)}</div>`;
 function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('read'))};im.onload=()=>{URL.revokeObjectURL(url);let max=1400,q=.78;for(let t=0;t<10;t++){const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*r));c.height=Math.max(1,Math.round(im.height*r));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<200000){res(d);return}q=Math.max(.45,q-.06);max=Math.round(max*.85)}rej(new Error('big'))};im.src=url})}
 function drawDlg(){
   const q=quote(),c=q.c,air=B.occ==='airport';if(!c.driverOpt)B.driver='self';if(air)B.end=B.start;
+  const busy=clash(B.carId,B.start,B.end).length>0;
   $('dlgIn').innerHTML=`<button class="x" id="dX" aria-label="Close">×</button><div class="dlg"><form class="form" id="bf">
-  <section><h3>When</h3><div class="two"><label class="f">Pick-up date<input type="date" id="bS" min="${TODAY}" value="${B.start}" required></label><label class="f">${air?'Transfer date':'Return date'}<input type="date" id="bE" min="${B.start}" value="${B.end}" ${air?'disabled':''} required></label></div></section>
+  <section><h3>When</h3><div class="two"><label class="f">Pick-up date<input type="date" id="bS" min="${TODAY}" value="${B.start}" required></label><label class="f">${air?'Transfer date':'Return date'}<input type="date" id="bE" min="${B.start}" value="${B.end}" ${air?'disabled':''} required></label></div>
+  <p class="${busy?'av-no':'av-ok'}">${busy?'Unavailable on these dates. Pick other dates.':'Available on these dates.'}</p></section>
   <section><h3>${c.driverOpt?'Driver or self-drive?':'Self-drive'}</h3>${c.driverOpt?`<div class="opts">
    <label class="opt"><input type="radio" name="drv" value="self" ${B.driver==='self'?'checked':''}><b>Self-drive</b><span>You drive. Bring your licence.</span></label>
    <label class="opt"><input type="radio" name="drv" value="with" ${B.driver==='with'?'checked':''}><b>With driver</b><span>A driver comes with the car, same daily price.</span></label></div>`:`<p class="note" style="margin:0">This car is rented self-drive. Bring a valid driving licence.</p>`}
@@ -315,7 +323,7 @@ function drawDlg(){
    <label class="f">Notes for us (optional)<textarea id="bO" placeholder="Pick-up time, number of people">${esc(B.notes)}</textarea></label></section>
   <section><h3>Pay by bank transfer</h3><div class="bank"><div><span>Bank</span><b>Commercial Bank of Ethiopia (CBE)</b></div><div><span>Account name</span><b>${esc(CBE.name)}</b></div><div><span>Account number</span><span><b>${esc(CBE.number)}</b> <button type="button" class="link" data-copy>Copy</button></span></div></div>
    <p class="note" style="margin:0">Transfer ${ETB(q.total)} first, then upload the receipt here. Questions? Call ${esc(PHONE)}.</p>${slot('rcpt')}</section>
-  <p class="err" id="bErr"></p><button class="btn" type="submit" id="bGo" style="justify-self:start">Confirm booking · ${ETB(q.total)}</button>
+  <p class="err" id="bErr"></p><button class="btn" type="submit" id="bGo" style="justify-self:start" ${busy?'disabled':''}>Confirm booking · ${ETB(q.total)}</button>
   </form><aside class="sum">${stage(c,false)}<h3>${c.name}</h3>
   <div class="rows"><div><span>${nice(B.start)}${air?'':' to '+nice(B.end)}</span><span>${q.days} day${q.days>1?'s':''}</span></div><div><span>${esc(occLabel(B.occ,B.occText))}</span><span>${B.driver==='with'?'With driver':'Self-drive'}</span></div><div><span>${ETB(c.rate)} × ${q.days} day${q.days>1?'s':''}</span><span>${ETB(q.total)}</span></div></div>
   <div class="rows tot"><div><span>Total</span><span>${ETB(q.total)}</span></div></div>
@@ -359,23 +367,75 @@ $('dlgIn').addEventListener('submit',async e=>{e.preventDefault();keep();
 
 /* page events */
 $('qText').addEventListener('input',e=>{S.text=e.target.value;renderFleet(false)});
-$('navBook').addEventListener('click',()=>$('deskDlg').showModal());
-$('deskX').addEventListener('click',()=>$('deskDlg').close());
-$('deskDlg').addEventListener('click',e=>{if(e.target===$('deskDlg'))$('deskDlg').close()});
 $('cars').addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(b&&!b.disabled)openBook(b.dataset.book)});
 $('cars').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||RM)return;const c=e.target.closest('.car');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--ry',(x-.5)*8+'deg');c.style.setProperty('--rx',(.5-y)*6+'deg');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')});
 $('cars').addEventListener('pointerout',e=>{const c=e.target.closest('.car');if(c&&!c.contains(e.relatedTarget)){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}});
-async function showDocs(u,ref){const body=$('docBody');$('docT').textContent='Documents for '+ref;body.textContent='Loading…';$('docDlg').showModal();
-  try{body.textContent='';for(const k of Object.keys(DOCS)){const d=await db.doc(`contacts/${u}/d/${ref}_${k}`).get();if(!d.exists)continue;const v=d.data().img;if(typeof v!=='string'||!v.startsWith('data:image/jpeg;base64,'))continue;const f=document.createElement('figure'),cap=document.createElement('figcaption'),im=document.createElement('img');cap.textContent=DOCS[k];im.src=v;im.alt=DOCS[k];f.append(cap,im);body.append(f)}if(!body.children.length)body.textContent='No documents saved for this booking.'}catch(x){body.textContent='Could not load the documents.'}}
-$('docX').addEventListener('click',()=>$('docDlg').close());
-$('deskRows').addEventListener('click',async e=>{const dd=e.target.closest('[data-docs]');if(dd&&db){showDocs(dd.dataset.docs,dd.dataset.ref);return}
-  const k=e.target.closest('[data-contact]');
-  if(k&&db){try{const d=await db.doc(`contacts/${k.dataset.contact}/b/${k.dataset.ref}`).get();const v=d.exists?d.data():null;const sp=document.createElement('span');sp.className='note';sp.textContent=v?[v.name,v.phone,v.flight,v.license&&('licence '+v.license),v.notes].filter(Boolean).join(' · '):'No contact saved';k.replaceWith(sp)}catch(x){k.textContent='Unavailable'}return}
-  const b=e.target.closest('[data-cancel]');if(!b)return;
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to cancel';return}
-  const ref=b.dataset.cancel;
-  if(mode==='db'){try{await db.doc('bookings/'+ref).delete()}catch(x){b.textContent='Not allowed'}}
-  else{const all=local.get().filter(x=>x.ref!==ref);local.set(all);S.bookings=all;renderFleet(false)}});
+/* admin dashboard: password screen, then every order one at a time */
+const ADMIN_HASH='a098a6309324cb2b74022fc959189684064d9979d837527cee725900182de31f';
+const ADM={on:false,sel:null,fails:0,lock:0,cache:{}};
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function openAdmin(){ADM.on=false;ADM.sel=null;ADM.cache={};renderAdmin();$('admDlg').showModal();setTimeout(()=>$('admPw')&&$('admPw').focus(),50)}
+$('navBook').addEventListener('click',openAdmin);
+$('admX').addEventListener('click',()=>$('admDlg').close());
+$('admDlg').addEventListener('close',()=>{ADM.on=false;ADM.sel=null;$('admIn').innerHTML=''});
+function renderAdmin(){
+  if(!ADM.on){$('admIn').innerHTML=`<form class="login" id="admForm"><h2>Admin</h2><p class="note" style="margin:0">Enter the admin password to see all orders.</p><label class="f">Password<input type="password" id="admPw" autocomplete="current-password" required></label><p class="err" id="admErr"></p><button class="btn" type="submit" style="justify-self:start">Log in</button></form>`;return}
+  $('admIn').innerHTML=`<div class="stats" id="admStats"></div>${mode==='db'&&!isOwner?'<p class="banner" style="margin:12px 18px 0">Customer details and photos only load when you open this page signed in to claude.ai as the owner.</p>':''}<div class="adm"><div class="olist" id="olist"></div><div class="det" id="odet"></div></div>`;
+  renderAdminList();
+}
+$('admIn').addEventListener('submit',async e=>{if(e.target.id!=='admForm')return;e.preventDefault();
+  const now=Date.now(),er=$('admErr');if(now<ADM.lock){er.textContent='Too many tries. Wait 30 seconds.';return}
+  let ok=false;try{ok=(await sha('ab-car-rental|'+$('admPw').value))===ADMIN_HASH}catch(x){}
+  if(ok){ADM.on=true;ADM.fails=0;renderAdmin()}else{ADM.fails++;if(ADM.fails>=5){ADM.lock=now+30000;ADM.fails=0}er.textContent='Wrong password.'}});
+const fmtDT=t=>{const d=new Date(t);return isNaN(d)?'—':d.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+function renderAdminList(){
+  const L=$('olist');if(!L)return;
+  const all=[...S.bookings].sort((a,b)=>String(b.created||'').localeCompare(String(a.created||''))||(a.start<b.start?1:-1));
+  const up=all.filter(b=>b.end>=TODAY),today=new Set(all.filter(b=>overlaps(b,TODAY,TODAY)).map(b=>b.carId)).size,sum=all.reduce((a,b)=>a+(+b.total||0),0);
+  $('admStats').innerHTML=`<div class="stat"><b>${all.length}</b><span>orders</span></div><div class="stat"><b>${up.length}</b><span>upcoming</span></div><div class="stat"><b>${today}</b><span>cars out today</span></div><div class="stat"><b>${esc(ETB(sum))}</b><span>total booked</span></div>`;
+  L.innerHTML=all.length?all.map(b=>{const c=cr(b.carId);return `<button class="oi" data-ref="${esc(b.ref)}" aria-selected="${b.ref===ADM.sel}"><b>${esc(b.ref)}</b><span>${esc(c?c.name:b.carId)}</span><span>${esc(nice(b.start))}${b.end!==b.start?' – '+esc(nice(b.end)):''} · ${esc(b.first||'')}</span><span><i class="tag ${b.verified?'v':'p'}">${b.verified?'Payment verified':'Payment pending'}</i></span></button>`}).join(''):'<p class="note">No orders yet.</p>';
+  renderDetail();
+}
+async function loadOrder(b){
+  if(ADM.cache[b.ref])return;const rec={contact:null,docs:{}};ADM.cache[b.ref]=rec;
+  try{
+    if(mode==='db'){if(!b.uid)return;const d=await db.doc(`contacts/${b.uid}/b/${b.ref}`).get();rec.contact=d.exists?d.data():null;
+      for(const k of Object.keys(DOCS)){const x=await db.doc(`contacts/${b.uid}/d/${b.ref}_${k}`).get();if(x.exists&&typeof x.data().img==='string'&&x.data().img.startsWith('data:image/jpeg;base64,'))rec.docs[k]=x.data().img}}
+    else{const l=local.get().find(x=>x.ref===b.ref);if(l&&l.contact){rec.contact=l.contact;rec.docs=l.contact.docs||{}}}
+  }catch(x){rec.err=true}
+  if(ADM.sel===b.ref)renderDetail();
+}
+function renderDetail(){
+  const D=$('odet');if(!D)return;const b=S.bookings.find(x=>x.ref===ADM.sel);
+  if(!b){D.innerHTML='<p class="note">Select an order on the left to see everything the customer filled in.</p>';return}
+  const c=cr(b.carId),ch=ADM.cache[b.ref],ct=ch&&ch.contact,days=Math.max(1,diff(b.start,b.end));
+  const row=(k,v)=>`<dt>${k}</dt><dd>${esc(v||'—')}</dd>`;
+  D.innerHTML=`<div><h2 style="margin-bottom:8px">${esc(b.ref)}</h2><i class="tag ${b.verified?'v':'p'}">${b.verified?'Payment verified':'Payment pending'}</i></div>
+  <dl class="kv">${row('Placed',fmtDT(b.created))}${row('Car',c?c.name:b.carId)}${row('Pick-up',nice(b.start))}${row('Return',nice(b.end))}${row('Days',String(days))}${row('Driver',b.driver==='with'?'With driver':'Self-drive')}${row('Occasion',b.occ==='other'&&b.occText?b.occText:occName(b.occ))}${row('Total',ETB(+b.total||0))}
+  ${row('Customer name',ct&&ct.name)}${row('Phone',ct&&ct.phone)}${ct&&ct.flight?row('Flight',ct.flight):''}${row('Notes',ct&&ct.notes)}</dl>
+  ${!ch?'<p class="note">Loading customer details…</p>':!ct?'<p class="note">No customer details are stored for this order.</p>':''}
+  <div><h3 style="margin-bottom:10px">Documents</h3><div class="docs" id="odocs"></div></div>
+  <div class="act"><button class="btn" data-verify="${esc(b.ref)}">${b.verified?'Mark payment pending':'Mark payment verified'}</button><button class="btn danger" data-del="${esc(b.ref)}">Delete order</button></div>`;
+  const box=$('odocs');
+  if(ch){for(const k of Object.keys(DOCS)){if(!ch.docs[k])continue;const f=document.createElement('figure'),cap=document.createElement('figcaption'),im=document.createElement('img');cap.textContent=DOCS[k];im.src=ch.docs[k];im.alt=DOCS[k];f.append(cap,im);box.append(f)}
+    if(!box.children.length)box.textContent=ch.err?'Could not load the documents.':'No documents stored for this order.'}
+  else{box.textContent='Loading…';loadOrder(b)}
+}
+$('admIn').addEventListener('click',async e=>{
+  const o=e.target.closest('.oi');if(o){ADM.sel=o.dataset.ref;renderAdminList();return}
+  const im=e.target.closest('.docs img');if(im){im.closest('figure').classList.toggle('big');return}
+  const v=e.target.closest('[data-verify]');
+  if(v){const b=S.bookings.find(x=>x.ref===v.dataset.verify);if(!b)return;const nv=!b.verified;
+    try{if(mode==='db')await db.doc('bookings/'+b.ref).update({verified:nv});else{const all=local.get();const x=all.find(y=>y.ref===b.ref);if(x)x.verified=nv;local.set(all);S.bookings=all}}catch(x){v.textContent='Could not update';return}
+    b.verified=nv;renderAdminList();return}
+  const d=e.target.closest('[data-del]');
+  if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Tap again to delete';return}
+    const ref=d.dataset.del;
+    try{if(mode==='db')await db.doc('bookings/'+ref).delete();else{const all=local.get().filter(x=>x.ref!==ref);local.set(all);S.bookings=all}}catch(x){d.textContent='Not allowed';return}
+    S.bookings=S.bookings.filter(x=>x.ref!==ref);ADM.sel=null;renderFleet(false);renderAdminList()}
+});
+$('qDay').value=TODAY;$('qDay').min=TODAY;
+$('qDay').addEventListener('change',e=>{const v=e.target.value&&e.target.value>=TODAY?e.target.value:TODAY;S.start=S.end=v;e.target.value=v;renderFleet(false)});
 
 document.querySelectorAll('.phone').forEach(e=>{e.textContent=PHONE;e.href='tel:'+PHONE.replace(/\s/g,'')});
 S.bookings=local.get();showHero(0);renderFleet(true);

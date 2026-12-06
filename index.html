@@ -342,7 +342,7 @@ function drawDlg(){
   <section><h3>What is the occasion?</h3><div class="chips">${DLG_OCC.map(id=>`<button type="button" class="chip" data-occ="${id}" aria-pressed="${id===B.occ}">${occName(id)}</button>`).join('')}</div>
    ${B.occ==='other'?`<label class="f">Write your occasion<input id="bX" value="${esc(B.occText)}" maxlength="60" placeholder="e.g. Graduation, business trip" required></label>`:''}
  </section>
-  <section><h3>Your ID</h3><div class="chips">${Object.keys(IDT).map(k=>`<button type="button" class="chip" data-idt="${k}" aria-pressed="${B.idType===k}">${IDT[k]}</button>`).join('')}</div>${B.idType?`<div class="two">${slot('idf')}${slot('idb')}</div>`:'<p class="note" style="margin:0">Choose which ID you will upload, then add a photo of the front and the back.</p>'}<p class="note" style="margin:0">Photos are saved privately. Only AB Car Rental can see them.</p></section>
+  <section><h3>Your ID</h3><div class="chips">${['national','kebele'].map(k=>`<button type="button" class="chip" data-idt="${k}" aria-pressed="${B.idType===k}">${IDT[k]}</button>`).join('')}</div>${B.idType?`<div class="two">${slot('idf')}${slot('idb')}</div>`:'<p class="note" style="margin:0">Choose which ID you will upload, then add a photo of the front and the back.</p>'}<p class="note" style="margin:0">Photos are saved privately. Only AB Car Rental can see them.</p></section>
   <section><h3>Your details</h3><div class="two"><label class="f">Full name<input id="bN" value="${esc(B.name)}" autocomplete="name" required></label><label class="f">Phone<input id="bT" type="tel" value="${esc(B.phone)}" placeholder="+251 9…" autocomplete="tel" required></label></div>
    <label class="f">Notes for us (optional)<textarea id="bO" placeholder="Pick-up time, number of people">${esc(B.notes)}</textarea></label></section>
   <section><h3>Pay by bank transfer</h3><div class="bank"><div><span>Bank</span><b>Commercial Bank of Ethiopia (CBE)</b></div><div><span>Account name</span><b>${esc(CBE.name)}</b></div><div><span>Account number</span><span><b>${esc(CBE.number)}</b> <button type="button" class="link" data-copy>Copy</button></span></div></div>
@@ -376,7 +376,7 @@ $('dlgIn').addEventListener('submit',async e=>{e.preventDefault();keep();
   if(!B.name.trim()||B.phone.replace(/\D/g,'').length<9)return err('Add your name and a phone number we can call.');
   if(!B.occ)return err('Choose the occasion.');
   if(B.occ==='other'&&!B.occText.trim())return err('Write your occasion.');
-  if(!B.idType)return err('Choose your ID type: National ID, Fayda ID or Kebele ID.');
+  if(!B.idType)return err('Choose your ID type: National ID or Kebele ID.');
   for(const k of ['idf','idb','rcpt'])if(!B.docs[k])return err(k==='rcpt'?'Add your bank transfer receipt after you pay.':'Add a photo: '+lab(k,B.idType)+'.');
   if(clash(B.carId,B.start,end).length)return err('Sorry, this car was just booked for those dates. Pick other dates or another car.');
   const q=quote(),ref='AB-'+Math.random().toString(36).slice(2,6).toUpperCase(),np=B.name.trim().split(/\s+/);

@@ -284,9 +284,9 @@ footer .legal{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap
 
 <footer class="band" id="contact"><div class="wrap cols">
   <div><a class="logo" href="#top"><b>ABN</b>Car Rental</a><p style="margin-top:14px">A trusted car rental in Addis Ababa. One clear price a day, documents kept private, every booking confirmed by a person.</p><button type="button" class="lnk" id="navBook">Admin</button></div>
-  <div><h3>Visit us</h3><p>Bole Road, near Edna Mall</p><p>Addis Ababa, Ethiopia</p><p>Open daily, 7:00 to 21:00</p></div>
+  <div><h3>Visit us</h3><p id="fAdr1">Bole Road, near Edna Mall</p><p id="fAdr2">Addis Ababa, Ethiopia</p><p id="fHrs">Open daily, 7:00 to 21:00</p></div>
   <div><h3>Talk to us</h3><p>Phone: <a class="tel phone" href="#contact"></a></p><p>Pay by CBE bank transfer</p></div>
-  <div><h3>Note</h3><p>Phone number, address and bank account are sample content to replace with your own.</p></div>
+  <div id="fNote"><h3>Note</h3><p>Phone number, address and bank account are sample content to replace with your own.</p></div>
 </div><div class="wrap legal"><span>© <span id="yr">2026</span> ABN Car Rental, Addis Ababa</span><span>Prices in Ethiopian birr (ETB), per day</span></div></footer>
 <dialog id="admDlg" aria-label="Admin dashboard"><button class="x" id="admX" aria-label="Close">×</button><div id="admIn"></div></dialog>
 <dialog id="dlg" aria-label="Book a car"><div id="dlgIn"></div></dialog>
@@ -345,7 +345,13 @@ const OCC=[
  {id:'other',name:'Other',txt:'',perks:[],cars:[],icon:''}
 ];
 const DLG_OCC=['wedding','day','other'];
-const PHONE='+251 911 000 000',CBE={name:'ABN Car Rental',number:'1000 0000 0000 0'};
+const SITE_DEF={address1:'Bole Road, near Edna Mall',address2:'Addis Ababa, Ethiopia',hours:'Open daily, 7:00 to 21:00',phone:'+251 911 000 000',bankName:'ABN Car Rental',bankNumber:'1000 0000 0000 0'};
+let PHONE=SITE_DEF.phone,CBE={name:SITE_DEF.bankName,number:SITE_DEF.bankNumber};
+const siteVal=k=>{const o=FL._site;const v=o&&typeof o[k]==='string'?o[k].trim().slice(0,120):'';return v||SITE_DEF[k]};
+function applySite(){PHONE=siteVal('phone');CBE={name:siteVal('bankName'),number:siteVal('bankNumber')};
+  const set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};set('fAdr1',siteVal('address1'));set('fAdr2',siteVal('address2'));set('fHrs',siteVal('hours'));
+  document.querySelectorAll('.phone').forEach(e=>{e.textContent=PHONE;e.href='tel:'+PHONE.replace(/\s/g,'')});document.querySelectorAll('[data-tel]').forEach(a=>a.href='tel:'+PHONE.replace(/\s/g,''));
+  const n=document.getElementById('fNote');if(n)n.hidden=!!FL._site}
 const cr=id=>ALL.find(c=>c.id===id);
 const occName=id=>(OCC.find(o=>o.id===id)||{name:id}).name;
 const occLabel=(id,txt)=>!id?'Not chosen yet':id==='other'?((txt||'').trim()||'Other'):occName(id);
@@ -503,8 +509,8 @@ $('admX').addEventListener('click',()=>$('admDlg').close());
 $('admDlg').addEventListener('close',()=>{ADM.on=false;ADM.sel=null;$('admIn').innerHTML=''});
 function renderAdmin(){
   if(!ADM.on){$('admIn').innerHTML=`<form class="login" id="admForm"><h2>Admin</h2><p class="note" style="margin:0">Enter the admin password to see all orders.</p><label class="f">Password<input type="password" id="admPw" autocomplete="current-password" required></label><p class="err" id="admErr"></p><button class="btn" type="submit" style="justify-self:start">Log in</button></form>`;return}
-  $('admIn').innerHTML=`<div class="atabs" role="tablist"><button type="button" data-tab="orders" aria-selected="${ADM.tab!=='cars'}">Orders</button><button type="button" data-tab="cars" aria-selected="${ADM.tab==='cars'}">Cars and prices</button></div>${ADM.tab==='cars'?'<div id="carsPane"></div>':`<div class="stats" id="admStats"></div>${mode==='db'&&!isOwner?'<p class="banner" style="margin:12px 18px 0">Customer details and photos only load when you open this page signed in to claude.ai as the owner.</p>':''}<div class="adm"><div class="olist" id="olist"></div><div class="det" id="odet"></div></div>`}`;
-  if(ADM.tab==='cars')renderCars();else renderAdminList();
+  $('admIn').innerHTML=`<div class="atabs" role="tablist"><button type="button" data-tab="orders" aria-selected="${ADM.tab==='orders'}">Orders</button><button type="button" data-tab="cars" aria-selected="${ADM.tab==='cars'}">Cars and prices</button><button type="button" data-tab="site" aria-selected="${ADM.tab==='site'}">Business details</button></div>${ADM.tab==='cars'?'<div id="carsPane"></div>':ADM.tab==='site'?'<div id="sitePane"></div>':`<div class="stats" id="admStats"></div>${mode==='db'&&!isOwner?'<p class="banner" style="margin:12px 18px 0">Customer details and photos only load when you open this page signed in to claude.ai as the owner.</p>':''}<div class="adm"><div class="olist" id="olist"></div><div class="det" id="odet"></div></div>`}`;
+  if(ADM.tab==='cars')renderCars();else if(ADM.tab==='site')renderSite();else renderAdminList();
 }
 $('admIn').addEventListener('submit',async e=>{if(e.target.id!=='admForm')return;e.preventDefault();
   const now=Date.now(),er=$('admErr');if(now<ADM.lock){er.textContent='Too many tries. Wait 30 seconds.';return}
@@ -563,12 +569,12 @@ $('qDay').value=TODAY;$('qDay').min=TODAY;
 $('qDay').addEventListener('change',e=>{const v=e.target.value&&e.target.value>=TODAY?e.target.value:TODAY;S.start=S.end=v;e.target.value=v;renderFleet(false)});
 
 document.querySelectorAll('.phone').forEach(e=>{e.textContent=PHONE;e.href='tel:'+PHONE.replace(/\s/g,'')});document.querySelectorAll('[data-tel]').forEach(a=>a.href='tel:'+PHONE.replace(/\s/g,''));const yr=document.getElementById('yr');if(yr)yr.textContent=new Date().getFullYear();
-S.bookings=local.get();FL=lf.get();buildFleet();buildHero();renderFleet(true);
+S.bookings=local.get();FL=lf.get();buildFleet();buildHero();applySite();renderFleet(true);
 
 /* shared bookings */
 
 /* admin: cars and prices */
-function applyFleet(){buildFleet();buildHero();renderFleet(false);if(ADM.on&&$('admDlg').open&&ADM.tab==='cars'&&!ADM.edit)renderCars()}
+function applyFleet(){buildFleet();buildHero();applySite();renderFleet(false);if(ADM.on&&$('admDlg').open&&ADM.tab==='site'&&!ADM.siteBusy)renderSite();if(ADM.on&&$('admDlg').open&&ADM.tab==='cars'&&!ADM.edit)renderCars()}
 async function saveFleetDoc(id,doc){
   if(mode==='db'){await db.doc('fleet/'+id).set(doc);return true}
   const all=lf.get();all[id]=doc;if(!lf.set(all))throw new Error('full');FL=all;applyFleet();return true}
@@ -629,13 +635,35 @@ $('admIn').addEventListener('submit',async e=>{if(e.target.id!=='cf')return;e.pr
   if(f.imgs.length)doc.imgs=f.imgs;
   er.textContent='Saving…';
   try{await saveFleetDoc(id,doc);ADM.edit=null;renderCars()}catch(x){er.textContent=mode==='db'&&!isOwner?'Sign in to claude.ai as the owner to save changes.':'Could not save. The photos may be too big. Try fewer photos.'}});
+
+/* admin: business details (office location, hours, phone, bank) */
+function renderSite(){const P=$('sitePane');if(!P)return;
+  const f=(id,label,k,ph,extra='')=>`<label class="f">${label}<input id="${id}" value="${esc(siteVal(k))}" maxlength="120" placeholder="${esc(ph)}" ${extra} required></label>`;
+  P.innerHTML=`<form class="cform" id="sf"><h3 style="margin:0">Business details shown on the website</h3>
+  <p class="note" style="margin:0">Change these when the office moves. The footer, the phone button and the bank details in the booking form update right away.</p>
+  <h3 style="margin:6px 0 0;font-size:20px">Office location</h3>
+  ${f('sA1','Street or area','address1','e.g. Bole Road, near Edna Mall')}${f('sA2','City and country','address2','e.g. Addis Ababa, Ethiopia')}${f('sH','Opening hours','hours','e.g. Open daily, 7:00 to 21:00')}
+  <h3 style="margin:6px 0 0;font-size:20px">Contact</h3>${f('sP','Phone number','phone','+251 9…','type="tel"')}
+  <h3 style="margin:6px 0 0;font-size:20px">CBE bank account for the 10% transfer</h3>
+  <div class="two">${f('sBN','Account name','bankName','Account name')}${f('sBA','Account number','bankNumber','Account number')}</div>
+  <p class="err" id="sE"></p><div class="row"><button class="btn" type="submit">Save details</button><button class="btn alt" type="button" data-sitereset>Use the starting values</button></div></form>`}
+$('admIn').addEventListener('click',async e=>{if(!e.target.closest('[data-sitereset]'))return;
+  try{ADM.siteBusy=1;if(mode==='db')await db.doc('fleet/_site').delete();else{const all=lf.get();delete all._site;lf.set(all);FL=all}if(mode!=='db')applyFleet()}catch(x){const er=$('sE');if(er)er.textContent='Could not save.'}finally{ADM.siteBusy=0}renderSite()});
+$('admIn').addEventListener('submit',async e=>{if(e.target.id!=='sf')return;e.preventDefault();const er=$('sE');
+  const v={address1:$('sA1').value.trim(),address2:$('sA2').value.trim(),hours:$('sH').value.trim(),phone:$('sP').value.trim(),bankName:$('sBN').value.trim(),bankNumber:$('sBA').value.trim()};
+  if(Object.values(v).some(x=>!x))return er.textContent='Fill in every field.';
+  if(v.phone.replace(/\D/g,'').length<7)return er.textContent='Enter a phone number with at least 7 digits.';
+  if(v.bankNumber.replace(/\D/g,'').length<6)return er.textContent='Enter the bank account number.';
+  er.textContent='Saving…';ADM.siteBusy=1;
+  try{await saveFleetDoc('_site',{id:'_site',...v});er.textContent='Saved. The website now shows these details.'}
+  catch(x){er.textContent=mode==='db'&&!isOwner?'Sign in to claude.ai as the owner to save changes.':'Could not save. Try again.'}finally{ADM.siteBusy=0}});
 (async()=>{
   const ban=$('banner'),show=t=>{ban.hidden=!t;ban.textContent=t||''};
   let timer=setTimeout(()=>show('Live availability is taking a while to load. What you see may be out of date.'),10000);
   try{db=await window.claude?.use?.('db')}catch(x){db=null}
   if(!db){clearTimeout(timer);show('Bookings on this copy are saved in this browser only.');return}
   try{const u=await window.claude.use('user');if(u){uid=await u.id();isOwner=!!(await u.isOwner?.())||!!(await u.canEdit?.())}}catch(x){}
-  mode='db';S.bookings=[];FL={};buildFleet();buildHero();renderFleet(false);
+  mode='db';S.bookings=[];FL={};buildFleet();buildHero();applySite();renderFleet(false);
   db.collection('fleet').onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const x=d.data();if(x&&typeof x.id==='string')m[x.id]=x});FL=m;applyFleet()},()=>{});
   db.collection('bookings').onSnapshot(snap=>{
     S.bookings=snap.docs.map(d=>d.data()).filter(b=>b&&typeof b.carId==='string'&&/^\d{4}-\d\d-\d\d$/.test(b.start)&&/^\d{4}-\d\d-\d\d$/.test(b.end));

@@ -235,6 +235,21 @@ footer .legal{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap
 .sum .due{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;padding:12px 14px;border-radius:12px;background:var(--cy);color:var(--bg)}
 .sum .due span{font-weight:700}.sum .due strong{font:400 20px Audiowide,sans-serif;white-space:nowrap}
 .note.ten{color:var(--cy)}
+
+/* legal pages, cookie notice, credit */
+footer .legalnav{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:34px}
+footer .legalnav .lnk{padding:6px 0;min-height:36px;color:var(--mut);font-size:14px}
+footer .legalnav .lnk:hover{color:var(--cy)}
+footer .legal{margin-top:12px;border-top:1px solid var(--line)}
+footer .legal .credit a{color:var(--cy);text-decoration:none;border-bottom:1px solid rgb(0 240 255/.4)}footer .legal .credit a:hover{border-bottom-color:var(--cy)}
+.legaldoc{padding:34px clamp(18px,4vw,44px) 40px;max-height:calc(100dvh - 26px);overflow-y:auto;overscroll-behavior:contain}
+.legaldoc h2{font-size:clamp(34px,5vw,48px);margin-bottom:6px}.legaldoc .upd{color:var(--mut);font-size:14px;margin:0 0 20px}
+.legaldoc h3{font-size:26px;color:var(--cy);margin:26px 0 6px}.legaldoc p,.legaldoc li{color:var(--ink);line-height:1.65;font-size:16px;max-width:68ch}
+.legaldoc ul{padding-left:22px;margin:6px 0}.legaldoc .tpl{margin-top:26px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--mut);font-size:14px;background:#0b1038}
+#legalDlg{width:min(820px,calc(100vw - 24px))}
+.cookiebar{position:fixed;left:max(12px,2vw);right:max(12px,2vw);bottom:12px;z-index:40;display:flex;align-items:center;gap:16px;justify-content:space-between;padding:14px 18px;border-radius:16px;background:rgb(10 14 39/.96);border:1px solid var(--cy);box-shadow:0 0 30px rgb(0 240 255/.25);backdrop-filter:blur(10px);max-width:980px;margin:0 auto}
+.cookiebar[hidden]{display:none}.cookiebar p{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink)}.cookiebar .btn{min-height:44px;padding:8px 22px;flex:none}
+@media(max-width:600px){.cookiebar{flex-direction:column;align-items:stretch;text-align:left}.cookiebar .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -287,8 +302,11 @@ footer .legal{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap
   <div><h3>Visit us</h3><p id="fAdr1">Bole Road, near Edna Mall</p><p id="fAdr2">Addis Ababa, Ethiopia</p><p id="fHrs">Open daily, 7:00 to 21:00</p></div>
   <div><h3>Talk to us</h3><p>Phone: <a class="tel phone" href="#contact"></a></p><p>Pay by CBE bank transfer</p></div>
   <div id="fNote"><h3>Note</h3><p>Phone number, address and bank account are sample content to replace with your own.</p></div>
-</div><div class="wrap legal"><span>© <span id="yr">2026</span> ABN Car Rental, Addis Ababa</span><span>Prices in Ethiopian birr (ETB), per day</span></div></footer>
+</div><div class="wrap legalnav" aria-label="Legal"><button type="button" class="lnk" data-legal="terms">Terms and Conditions</button><button type="button" class="lnk" data-legal="privacy">Privacy Policy</button><button type="button" class="lnk" data-legal="cookies">Cookie Policy</button></div>
+<div class="wrap legal"><span>© <span id="yr">2026</span> ABN Car Rental. All rights reserved.</span><span>Prices in Ethiopian birr (ETB), per day</span><span class="credit">Developed by <a id="credit" href="#" target="_blank" rel="noopener">Beckam</a></span></div></footer>
 <dialog id="admDlg" aria-label="Admin dashboard"><button class="x" id="admX" aria-label="Close">×</button><div id="admIn"></div></dialog>
+<dialog id="legalDlg" aria-label="Legal information"><button class="x" id="legalX" aria-label="Close">×</button><article id="legalIn" class="legaldoc"></article></dialog>
+<div class="cookiebar" id="cookieBar" role="region" aria-label="Cookie notice" hidden><p>We use only the storage this site needs to work, such as remembering your bookings on this device. We do not use advertising or tracking cookies. <button type="button" class="link" data-legal="cookies">Read the Cookie Policy</button></p><button type="button" class="btn" id="cookieOk">Got it</button></div>
 <dialog id="dlg" aria-label="Book a car"><div id="dlgIn"></div></dialog>
 
 <script>
@@ -657,6 +675,48 @@ $('admIn').addEventListener('submit',async e=>{if(e.target.id!=='sf')return;e.pr
   er.textContent='Saving…';ADM.siteBusy=1;
   try{await saveFleetDoc('_site',{id:'_site',...v});er.textContent='Saved. The website now shows these details.'}
   catch(x){er.textContent=mode==='db'&&!isOwner?'Sign in to claude.ai as the owner to save changes.':'Could not save. Try again.'}finally{ADM.siteBusy=0}});
+
+/* legal pages and cookie notice */
+const CREDIT_URL='#';
+const LEGAL_UPDATED='11 December 2026';
+function legalDoc(k){
+  const co='ABN Car Rental',contact=`<p>${esc(co)}, ${esc(siteVal('address1'))}, ${esc(siteVal('address2'))}. Phone: ${esc(PHONE)}.</p>`;
+  const tpl='<p class="tpl">This page is a general template. It is not legal advice. Have a lawyer in Ethiopia review it before you rely on it.</p>';
+  const docs={
+  terms:{t:'Terms and Conditions',h:`<h3>1. About these terms</h3><p>These terms apply when you book a car from ${co} through this website. By placing a booking you agree to them.</p>
+   <h3>2. Who can book</h3><p>You must give true information and valid ID. We accept a National ID or a Kebele ID, front and back. For self-drive cars the person driving must hold a valid driving licence and bring it when they collect the car.</p>
+   <h3>3. Rental periods</h3><ul><li>A 1-day rental is 12 hours, from 2:00 AM to 2:00 PM.</li><li>Longer rentals run from 2 to 7 days. The longest rental is 1 week.</li><li>A car is booked for the dates you choose. Availability on the website is shown as a guide and we confirm every booking by phone.</li></ul>
+   <h3>4. Prices and payment</h3><ul><li>Prices are in Ethiopian birr (ETB), one price per day. We do not add VAT, a driver fee or extras to the price shown.</li><li>To book, you transfer 10% of the rental fee to our Commercial Bank of Ethiopia account shown in the booking form, and upload the receipt.</li><li>The balance is settled with us as agreed when we confirm your booking.</li><li>A booking is confirmed only after we check your transfer and call you.</li></ul>
+   <h3>5. Driver option</h3><p>Some cars are self-drive only, some come with a driver, and some offer both. The booking form shows which applies to each car.</p>
+   <h3>6. Changes and cancellations</h3><p>Tell us as early as possible if you need to change or cancel. We will explain any refund of the 10% payment when you contact us.</p>
+   <h3>7. Using the car</h3><ul><li>Use the car lawfully and with care, and follow Ethiopian traffic law.</li><li>You are responsible for fines, tolls and charges that arise during your rental.</li><li>Return the car on time and in the condition you received it, apart from normal wear.</li><li>Report any accident, damage or theft to us and to the police straight away.</li></ul>
+   <h3>8. Liability</h3><p>To the extent the law allows, we are not liable for indirect or consequential loss. Nothing in these terms limits any right you have under law that cannot be limited.</p>
+   <h3>9. Your data</h3><p>How we handle your personal information is described in our Privacy Policy.</p>
+   <h3>10. Changes and governing law</h3><p>We may update these terms. The version published here when you book applies to your booking. These terms are governed by the laws of Ethiopia.</p>
+   <h3>11. Contact</h3>${contact}${tpl}`},
+  privacy:{t:'Privacy Policy',h:`<h3>1. Who we are</h3><p>${co} is the business that runs this website and rents the cars. This policy explains what we collect when you book and how we use it.</p>
+   <h3>2. What we collect</h3><ul><li><b>Booking details:</b> the car, dates, driver or self-drive choice and occasion.</li><li><b>Contact details:</b> your name and phone number, and any notes you add.</li><li><b>Documents:</b> photos of the front and back of your National ID or Kebele ID, and your bank transfer receipt.</li></ul>
+   <h3>3. Why we use it</h3><ul><li>To confirm your booking, check your payment and call you.</li><li>To verify who is renting the car, and to keep a record of the rental.</li><li>To meet our legal obligations and resolve disputes.</li></ul>
+   <h3>4. Where it is stored and who sees it</h3><p>Your documents and details are stored privately. Only ${co} staff can see them. The car, dates and availability are shown to other visitors without your name or documents. We do not sell your data and we do not use it for advertising.</p>
+   <h3>5. How long we keep it</h3><p>We keep your information for as long as we need it to handle your booking and to meet legal and accounting obligations, then we delete it.</p>
+   <h3>6. Your choices</h3><p>You can ask us to see, correct or delete your information by contacting us. We will help unless the law requires us to keep it.</p>
+   <h3>7. Security</h3><p>We take reasonable steps to protect your information. No online service can promise complete security.</p>
+   <h3>8. Cookies</h3><p>See our Cookie Policy for how this website uses browser storage.</p>
+   <h3>9. Changes</h3><p>We may update this policy. The date at the top shows the latest version.</p>
+   <h3>10. Contact</h3>${contact}${tpl}`},
+  cookies:{t:'Cookie Policy',h:`<h3>What this site stores</h3><p>This website does not use advertising or tracking cookies. It uses your browser's own storage only for features you ask for.</p>
+   <ul><li><b>Your bookings on this device:</b> when the website cannot save to our shared booking system, your booking is kept in this browser so you can see it again.</li><li><b>Your notice choice:</b> we remember that you closed the cookie notice, so we do not show it again.</li></ul>
+   <h3>Third parties</h3><p>The page loads its fonts from Google Fonts, which may receive your IP address when it does.</p>
+   <h3>Your control</h3><p>You can delete stored data at any time in your browser settings. If you do, the notice will appear again and bookings saved on this device will be removed.</p>
+   <h3>Contact</h3>${contact}${tpl}`}};
+  const d=docs[k];return d?`<h2>${d.t}</h2><p class="upd">Last updated: ${LEGAL_UPDATED}</p>${d.h}`:''}
+function openLegal(k){const h=legalDoc(k);if(!h)return;$('legalIn').innerHTML=h;$('legalIn').scrollTop=0;if(!$('legalDlg').open)$('legalDlg').showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-legal]');if(b)openLegal(b.dataset.legal)});
+$('legalX').addEventListener('click',()=>$('legalDlg').close());
+$('legalDlg').addEventListener('click',e=>{if(e.target===$('legalDlg'))$('legalDlg').close()});
+$('credit').href=CREDIT_URL;if(CREDIT_URL==='#')$('credit').removeAttribute('target');
+{let seen=false;try{seen=!!localStorage.getItem('abnCookieOk')}catch(x){}$('cookieBar').hidden=seen;
+ $('cookieOk').addEventListener('click',()=>{$('cookieBar').hidden=true;try{localStorage.setItem('abnCookieOk','1')}catch(x){}})}
 (async()=>{
   const ban=$('banner'),show=t=>{ban.hidden=!t;ban.textContent=t||''};
   let timer=setTimeout(()=>show('Live availability is taking a while to load. What you see may be out of date.'),10000);
